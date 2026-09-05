@@ -157,7 +157,7 @@ def table_html(headers: list[str], rows: list[list[Any]], class_name: str = "") 
     return f'<div class="table-wrap"><table class="{esc(class_name)}"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
-def decision_control(item: dict[str, Any], decision: dict[str, Any] | None) -> str:
+def decision_control(item: dict[str, Any], decision: dict[str, Any] | None, label: str | None = None) -> str:
     if item["kind"] not in {"finding", "enhancement"} or item["status"] not in {"open", "needs-verification"}:
         return ""
     current = (decision or {}).get("decision", "pending")
@@ -173,10 +173,11 @@ def decision_control(item: dict[str, Any], decision: dict[str, Any] | None) -> s
         for value in ("pending", "approve", "defer", "reject")
     )
     item_id = esc(item["id"])
+    control_context = esc(label or item["id"])
     return f"""
       <div class="decision-row">
-        <label>Decision<select data-decision-for="{item_id}">{options}</select></label>
-        <label>Note for the developer<input data-note-for="{item_id}" value="{esc(note)}"></label>
+        <label>Decision<select aria-label="Decision for {control_context}" data-decision-for="{item_id}">{options}</select></label>
+        <label>Note for the developer<input aria-label="Note for the developer for {control_context}" data-note-for="{item_id}" value="{esc(note)}"></label>
         <p id="save-{item_id}" class="decision-feedback" role="status"></p>
       </div>"""
 
@@ -358,7 +359,7 @@ def item_html(
         {fix_packet_html(item)}
         {f'<p class="verification-override"><strong>Marked fixed without executable proof:</strong> {esc(str(item["verification_override"]))}</p>' if item.get("verification_override") else ""}
         <p class="dependency"><strong>Dependencies:</strong> {esc(dependencies)} · <strong>Review history:</strong> {esc(humanize_text(item['disposition_reason'] or 'New in this review.', item_labels=item_labels, evidence_assets=evidence_assets))}</p>
-        {decision_control(item, decision)}
+        {decision_control(item, decision, item_labels.get(item['id']))}
       </div>
     </article>"""
 
@@ -510,7 +511,7 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
             f'<h1>{esc(humanize_text(title, item_labels=item_labels, evidence_assets=evidence_assets))}</h1>'
         )
     strip_html = (
-        f'<div class="strip num" aria-label="Review counts">'
+        f'<div class="strip num" role="group" aria-label="Review counts">'
         f'<div><span>Open findings</span><b>{open_findings}</b></div>'
         f'<div><span>Optional enhancements</span><b>{open_enhancements}</b></div>'
         f'<div><span>Strengths</span><b>{strength_count}</b></div>'
@@ -547,7 +548,7 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
   <title>{esc(humanize_text(title, item_labels=item_labels, evidence_assets=evidence_assets))}</title>
   <style>
     :root{{--paper:#e9eaec;--surface:#fff;--lane:#f2f3f4;--ink:#14161a;--ink2:#4d525c;--ink3:#595957;--rule:#dcdee1;
-      --brand:#d40f2e;--action-on:#fff;--link:#2a53d8;--critical:#b42318;--critical-soft:#fdeceb;--ok:#1f6b3f;--ok-soft:#e7f2ec;
+      --brand:#d40f2e;--brand-text:#b80d28;--action-on:#fff;--link:#2a53d8;--critical:#b42318;--critical-soft:#fdeceb;--ok:#1f6b3f;--ok-soft:#e7f2ec;
       --warn:#8a5a06;--warn-soft:#f6efe2;--violet:#6f42c1;--violet-soft:#f0eafd;--radius:8px;
       --shadow:0 1px 2px rgb(20 22 26/.06),0 8px 24px rgb(20 22 26/.05);color-scheme:light;
       font-family:-apple-system,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--paper)}}
@@ -585,7 +586,7 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
     .registry-item{{display:grid;grid-template-columns:118px minmax(0,1fr);gap:24px;padding:26px 0;border-top:1px solid var(--rule)}}
     .registry-item>*{{min-width:0}}
     .item-rail{{display:flex;flex-direction:column;align-items:flex-start;gap:9px}}
-    .item-id{{color:var(--brand);font:800 1.05rem/1 "Helvetica Neue",Arial,sans-serif}}
+    .item-id{{color:var(--brand-text);font:800 1.05rem/1 "Helvetica Neue",Arial,sans-serif}}
     .badge,.severity{{padding:5px 9px;border-radius:6px;font:800 .64rem/1 Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}}
     .severity:before,.badge:before{{content:"●";margin-right:6px;font-size:.7em;vertical-align:1px}}
     .severity.critical,.severity.high{{background:var(--critical-soft);color:var(--critical)}}
@@ -692,7 +693,7 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
 </head>
 <body>
   <header class="mast"><div class="wrap"><div>{hero_html}</div><div class="verdict">Overall result<strong>{esc(humanize_text(outcome.get('label','Insufficient evidence'), item_labels=item_labels, evidence_assets=evidence_assets))}</strong></div></div></header>
-  <div class="strip-holder"><div class="wrap">{strip_html}</div></div>
+  <section class="strip-holder" aria-label="Review summary"><div class="wrap">{strip_html}</div></section>
   <nav class="review-nav wrap" aria-label="Review sections"><a href="#findings">Review findings</a><a href="#enhancements">Enhancements</a><a href="#handoff">Prepare handoff</a><a href="#review-context">Scope &amp; evidence</a><a href="#resolved">History</a></nav>
   <main class="wrap">
     <section id="outcome"><h2>Outcome</h2><p class="lede">{esc(humanize_text(outcome.get('summary',''), item_labels=item_labels, evidence_assets=evidence_assets))}</p><p class="section-note"><strong>Confidence:</strong> {esc(str(outcome.get('confidence','unknown')).title())}</p></section>

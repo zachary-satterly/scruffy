@@ -182,6 +182,24 @@ class DashboardDecisionBinding(unittest.TestCase):
 
 
 class DashboardReadingOrder(unittest.TestCase):
+    def test_finding_label_contrast_on_rendered_page_surface(self):
+        fixture=ROOT / 'evals' / 'continuity'
+        html=render(json.loads((fixture/'revision.json').read_text()), json.loads((fixture/'context.json').read_text()), json.loads((fixture/'decisions.json').read_text()), fixture/'context.json')
+        tokens=dict(re.findall(r'--([a-z-]+):#([a-f0-9]{3,6})',html))
+        foreground=re.search(r'\.item-id\{color:var\(--([a-z-]+)\)',html).group(1)
+        def luminance(value):
+            if len(value)==3:value=''.join(c*2 for c in value)
+            rgb=[int(value[i:i+2],16)/255 for i in (0,2,4)]
+            return sum((v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4)*w for v,w in zip(rgb,(.2126,.7152,.0722)))
+        a,b=sorted([luminance(tokens[foreground]),luminance(tokens['paper'])])
+        self.assertGreaterEqual((b+.05)/(a+.05),4.5)
+        self.assertIn('<div class="strip num" role="group" aria-label="Review counts">',html)
+        self.assertIn('<section class="strip-holder" aria-label="Review summary">',html)
+        names=re.findall(r'<select aria-label="([^"]+)" data-decision-for=',html)
+        self.assertTrue(names)
+        self.assertEqual(len(names),len(set(names)))
+        self.assertTrue(all(name.startswith('Decision for ') for name in names))
+
     def test_decisions_precede_method_and_identical_titles_are_not_repeated(self):
         fixture=ROOT / 'evals' / 'continuity'
         registry=json.loads((fixture / 'revision.json').read_text())

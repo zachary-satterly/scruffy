@@ -66,7 +66,8 @@ requested. There is no entrance or idle animation.
 `scripts/test_dashboard_decisions.py` executes the generated JavaScript in Node,
 including revision binding, malformed imports, active filtering, storage failures,
 sequential tab conflicts, handoff content, undo, note grouping, and print restoration.
-Rendering tests also preserve distinct lead/title content and review-first order.
+Rendering tests also preserve distinct lead/title content, review-first order,
+finding-label contrast on the actual page surface, and a named review-count group.
 These checks do not establish browser usability or accessibility conformance.
 
 A live maintainer walkthrough exercised desktop review, approval, notes, handoff,
@@ -84,7 +85,7 @@ timestamps unchanged during copy/export. Its choices are session-only until expo
 An explicit warning explains refresh/close loss; changed pages request the browser's
 leave-page confirmation (browser support varies). Export does not clear that guard,
 because a download request or clipboard promise cannot prove the user retained a file.
-The broader repair-direction layout and reload persistence remain open. Do not present this increment as a completed dashboard
+Human acceptance of the repair-direction layout and reload persistence remain open. Do not present this increment as a completed dashboard
 work package or evidence of improved customer outcomes.
 
 ## Repair-stage checks
@@ -131,3 +132,22 @@ Repair preparation also refreshes an empty directions scaffold after work become
 approved. It preserves supplied top-level metadata, leaves generated directions
 unselected, and never replaces nonempty authored groups. Reopening without another
 change leaves the file untouched.
+
+## Reused local browser tooling
+
+Standalone Playwright and axe checks reused already-installed dependencies against
+the generated audit and repair fixtures. The audit scan found 22 finding labels
+below ordinary-text contrast on the gray page. A darker text-only brand token
+corrects that shared style; the review-count strip now has a group role supporting
+its accessible name. A neutral review also found the summary outside landmarks;
+it now occupies a named region, and decision/note controls include finding identity
+in their accessible names. Subsequent scans reported no violations for the selected
+WCAG A/AA rules. The remaining audit scan manual-review item is an aria-hidden
+decorative arrow, not a control or text label.
+
+Both fixtures fit 320-, 390-, and 1280-pixel viewports without horizontal document
+overflow. Standalone runs captured browser traces, screenshots, navigation timing,
+paint, LCP and CLS. These are single local Chromium samples, not field Core Web
+Vitals, interaction-latency coverage, a performance comparison or full accessibility
+conformance. Installed runner availability removes the local measurement-tooling
+blocker; human assistive-technology and usability checks remain open.
