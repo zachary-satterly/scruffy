@@ -404,13 +404,15 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         metavar="GLOB",
         help="target paths that may change without invalidating the run (build output, generated state); repeatable",
     )
-    parser.add_argument("--output", type=Path, default=Path("verification.json"))
+    parser.add_argument("--output", type=Path, help="receipt file (default: verification.json beside the registry)")
     parser.add_argument("--include-pending", action="store_true", help="preview undecided items; incompatible with --execute")
     return parser.parse_args(argv)
 
 
 def main() -> int:
     args = parse_args()
+    if args.output is None:
+        args.output = args.registry.resolve().parent / "verification.json"
     if args.execute and args.include_pending:
         raise SystemExit("FAIL: --include-pending is preview-only and cannot be combined with --execute")
     if args.allow_shell and not args.execute:

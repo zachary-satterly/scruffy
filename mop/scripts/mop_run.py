@@ -40,6 +40,9 @@ def main(argv=None) -> int:
     args = parser.parse_args(argv)
 
     bundle_dir = Path(args.bundle)
+    out = Path(args.out) if args.out else bundle_dir / "mop-dashboard.html"
+    if out.is_dir() or not out.parent.is_dir():
+        parser.error("--out must name an HTML file in an existing directory")
     interop = load_interop()
     bundle = load_bundle(
         bundle_dir,

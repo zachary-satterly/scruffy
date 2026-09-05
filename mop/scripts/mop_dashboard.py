@@ -99,7 +99,7 @@ def credit_reference(ref: str) -> str:
 
 def category_label(key: str) -> str:
     label = CATEGORY_LABELS.get(key)
-    return f"{label} ({key})" if label else str(key)
+    return label if label else str(key)
 
 
 def _data_uri(path: Path, mime: str | None, base: Path | None = None) -> str:
@@ -347,11 +347,11 @@ def build_dashboard_html(bundle: dict, plan: dict, assets: dict, base: Path, dir
                  f'<h3>{_e(item.get("title"))}</h3>'
                  f'<p class="meta">{_e(kind)} &middot; <b class="cat">{_e(category_label(item.get("category")))}</b> &middot; '
                  f'{_e(item.get("severity"))} severity &middot; {_e(item.get("confidence"))} confidence &middot; '
-                 f'{_e(_STATUS_LABEL.get(status, status.replace("-", " ").title()))} &middot; <code>{_e(iid)}</code></p></div>'
+                 f'{_e(_STATUS_LABEL.get(status, status.replace("-", " ").title()))}</p></div>'
                  f'<span class="dpill dpill-{badge_class}" data-pill="{_e(iid)}">{_e(badge_text)}</span></div>')
-        p.append(f'<div class="tabs" role="tablist"><button class="tab on" data-tab="finding" data-for="{_e(iid)}">Finding</button>'
-                 f'<button class="tab" data-tab="provenance" data-for="{_e(iid)}">Provenance</button></div>')
-        p.append(f'<div class="ibody tabpane on" data-pane="finding" data-for="{_e(iid)}">')
+        p.append(f'<div class="tabs" role="tablist" aria-label="Details for {_e(item.get("title"))}"><button type="button" role="tab" aria-selected="true" aria-controls="finding-{_e(iid)}" id="finding-tab-{_e(iid)}" class="tab on" data-tab="finding" data-for="{_e(iid)}">Finding</button>'
+                 f'<button type="button" role="tab" aria-selected="false" tabindex="-1" aria-controls="provenance-{_e(iid)}" id="provenance-tab-{_e(iid)}" class="tab" data-tab="provenance" data-for="{_e(iid)}">Sources &amp; method</button></div>')
+        p.append(f'<div class="ibody tabpane on" role="tabpanel" tabindex="0" id="finding-{_e(iid)}" aria-labelledby="finding-tab-{_e(iid)}" data-pane="finding" data-for="{_e(iid)}">')
 
         # Scruffy finding detail.
         if item.get("observation"):
@@ -427,12 +427,12 @@ def build_dashboard_html(bundle: dict, plan: dict, assets: dict, base: Path, dir
         # prior choice as history but can never be re-approved from this surface.
         if actionable:
             p.append(f'<div class="decide dec-{cur}" data-item-id="{_e(iid)}" data-decision="{cur}">')
-            p.append('<div class="seg" role="group" aria-label="decision">')
+            p.append(f'<div class="seg" role="group" aria-label="Decision for {_e(item.get("title"))}">')
             for opt in ("approve", "defer", "reject"):
                 on = " on" if cur == opt else ""
                 p.append(f'<button type="button" class="b-{opt}{on}" data-set="{opt}" aria-pressed="{str(cur == opt).lower()}">{_DECISION_LABEL[opt]}</button>')
             p.append('</div>')
-            p.append(f'<input class="note" type="text" placeholder="note (optional)" value="{_e(note)}">')
+            p.append(f'<label class="note-label" for="note-{_e(iid)}">Note for the developer<input id="note-{_e(iid)}" class="note" type="text" placeholder="Optional instruction" value="{_e(note)}"></label>')
             p.append('</div>')
         elif kind in _ACTIONABLE_KINDS and status in TERMINAL_STATUSES:
             history_note = f' &middot; {_e(note)}' if note else ""
@@ -442,7 +442,7 @@ def build_dashboard_html(bundle: dict, plan: dict, assets: dict, base: Path, dir
         p.append('</div>')
 
         # Provenance pane: Source → Rule → Detector pack → Signal → Evidence, standardized.
-        p.append(f'<div class="ibody tabpane" data-pane="provenance" data-for="{_e(iid)}">')
+        p.append(f'<div class="ibody tabpane" role="tabpanel" tabindex="0" id="provenance-{_e(iid)}" aria-labelledby="provenance-tab-{_e(iid)}" data-pane="provenance" data-for="{_e(iid)}">')
         rules = item.get("principle_refs") or []
         detectors = item.get("detector_refs") or []
         p.append('<p class="lab">Rules applied (and their sources)</p>')
@@ -535,6 +535,9 @@ def render(
     authorized: bool = False,
     baseline_source=None,
 ) -> Path:
+    out = Path(out_path)
+    if out.is_dir() or not out.parent.is_dir():
+        raise InteropError("--out must name an HTML file in an existing directory")
     interop = load_interop()
     bundle = load_bundle(bundle_dir, interop, baseline_source=baseline_source)
     plan = build_plan(bundle, interop, authorized)
@@ -606,6 +609,7 @@ figure.shot img{display:block;width:100%;height:auto}figure.shot figcaption{font
 .ibody{padding:14px 16px}
 .tabs{display:flex;gap:2px;padding:0 16px;border-bottom:1px solid var(--rule);background:var(--lane)}
 .tab{font:inherit;font-size:12.5px;font-weight:600;color:var(--ink3);background:none;border:0;border-bottom:2px solid transparent;padding:9px 12px;cursor:pointer}
+:focus-visible{outline:2px solid var(--cob);outline-offset:3px}
 .tab:hover{color:var(--ink)}.tab.on{color:var(--ink);border-bottom-color:var(--brand)}
 .tabpane{display:none}.tabpane.on{display:block}
 .lab{font-size:11px;color:var(--ink3);margin:12px 0 4px}
@@ -622,6 +626,7 @@ figure.shot img{display:block;width:100%;height:auto}figure.shot figcaption{font
 .seg button{font:inherit;font-size:12.5px;border:0;border-right:1px solid var(--rule);background:var(--surface);color:var(--ink2);padding:7px 14px;cursor:pointer}
 .seg button:last-child{border-right:0}.seg button:hover{background:var(--lane)}
 .seg .b-approve.on{background:var(--ok);color:#fff}.seg .b-defer.on{background:var(--warn);color:#fff}.seg .b-reject.on{background:var(--brand);color:var(--acton)}
+.note-label{flex:1;min-width:160px;font-size:12px;color:var(--ink2)}.note-label .note{display:block;width:100%;margin-top:4px}
 .note{flex:1;min-width:160px;font:inherit;font-size:12.5px;border:1px solid var(--rule);border-radius:var(--radius);background:var(--paper);color:var(--ink);padding:7px 10px}
 .note:focus{outline:2px solid var(--cob);outline-offset:1px}
 .decision-history{margin-top:14px;padding-top:14px;border-top:1px dashed var(--rule);font-size:12.5px;color:var(--ink2)}
@@ -742,9 +747,16 @@ _SCRIPT = """<script>
     if(handoffStatus)handoffStatus.textContent='Download requested. Check your downloads for decisions.json.';
   });
   document.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('keydown',function(event){
+      if(['ArrowLeft','ArrowRight','Home','End'].indexOf(event.key)<0)return;
+      event.preventDefault();
+      var peers=Array.from(document.querySelectorAll('.tab[data-for="'+t.dataset.for+'"]'));
+      var index=event.key==='Home'?0:event.key==='End'?peers.length-1:(peers.indexOf(t)+(event.key==='ArrowRight'?1:peers.length-1))%peers.length;
+      peers[index].click();peers[index].focus();
+    });
     t.addEventListener('click', function(){
       var id = t.dataset.for, tab = t.dataset.tab;
-      document.querySelectorAll('.tab[data-for="'+id+'"]').forEach(function(x){x.classList.toggle('on', x===t);});
+      document.querySelectorAll('.tab[data-for="'+id+'"]').forEach(function(x){x.classList.toggle('on', x===t);x.setAttribute('aria-selected',String(x===t));x.tabIndex=x===t?0:-1;});
       document.querySelectorAll('.tabpane[data-for="'+id+'"]').forEach(function(pn){
         pn.classList.toggle('on', pn.dataset.pane===tab);
       });

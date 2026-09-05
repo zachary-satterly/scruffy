@@ -15,14 +15,16 @@ const el=()=>({textContent:'',value:'',handlers:{},dataset:{},attrs:{},classList
 const buttons=['approve','defer','reject'].map(value=>{const b=el();b.dataset.set=value;return b});
 const note=el();note.value='original';const decision=el();decision.dataset={itemId:'active',decision:'pending'};
 decision.querySelectorAll=()=>buttons;decision.querySelector=()=>note;
+const tabs=['finding','provenance'].map(name=>{const t=el();t.dataset={for:'active',tab:name};t.click=()=>t.handlers.click();t.focus=()=>{t.focused=true};return t});
 const pill=el();let clock=0;
 const ctx=vm.createContext({Date:class {toISOString(){return 'edit-'+(++clock)}},setTimeout(){},
  window:{addEventListener(k,fn){windowHandlers[k]=fn}},
- document:{querySelectorAll:s=>s==='.decide[data-item-id]'?[decision]:[],querySelector:()=>pill,getElementById:id=>{if(!elements.has(id))elements.set(id,el());return elements.get(id)}},
+ document:{querySelectorAll:s=>s==='.decide[data-item-id]'?[decision]:s==='.tab'||s.startsWith('.tab[data-for=')?tabs:[],querySelector:()=>pill,getElementById:id=>{if(!elements.has(id))elements.set(id,el());return elements.get(id)}},
  navigator:{clipboard:{writeText:async text=>{if(input.failCopy)throw Error('blocked');copies.push(text)}}}});
 vm.runInContext(input.script,ctx);
 (async()=>{
  const initial=elements.get('repairHandoff').value;
+ if(input.tabKey)tabs[0].handlers.keydown({key:input.tabKey,preventDefault(){}});
  if(input.edit)buttons.find(b=>b.dataset.set===input.edit).handlers.click();
  if(input.note!==undefined){note.value=input.note;note.handlers.input()}
  await elements.get('copyAllBtn').handlers.click();
@@ -30,7 +32,7 @@ vm.runInContext(input.script,ctx);
  await elements.get('copyAllBottomBtn').handlers.click();
  await new Promise(resolve=>setImmediate(resolve));
  let preventsUnload=false;windowHandlers.beforeunload({preventDefault(){preventsUnload=true}});
- process.stdout.write(JSON.stringify({initial,preventsUnload,preview:elements.get('repairHandoff').value,copies,status:elements.get('handoffStatus').textContent,pressed:buttons.map(b=>b.attrs['aria-pressed'])}));
+ process.stdout.write(JSON.stringify({initial,preventsUnload,tabs:tabs.map(t=>({selected:t.attrs['aria-selected'],tabIndex:t.tabIndex,focused:t.focused})),preview:elements.get('repairHandoff').value,copies,status:elements.get('handoffStatus').textContent,pressed:buttons.map(b=>b.attrs['aria-pressed'])}));
 })().catch(error=>{process.stderr.write(error.stack);process.exitCode=1});
 '''
 
@@ -69,6 +71,12 @@ class RepairDashboardState(unittest.TestCase):
         self.assertEqual(result['copies'],[result['preview'],result['preview']])
         self.assertEqual(result['pressed'],['true','false','false'])
         self.assertTrue(result['preventsUnload'])
+
+    def test_arrow_key_moves_selected_tab_and_focus(self):
+        result=self.execute(tabKey='ArrowRight')
+        self.assertEqual(result['tabs'][1],{'selected':'true','tabIndex':0,'focused':True})
+        self.assertEqual(result['tabs'][0]['selected'],'false')
+        self.assertFalse(result['preventsUnload'])
 
     def test_clipboard_failure_preserves_selectable_exact_preview(self):
         result=self.execute(failCopy=True)

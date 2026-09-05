@@ -71,6 +71,11 @@ and reports what remains unverified. It does not launch a browser or inspect
 credentials. Use `--json` for a machine-readable result and `--output-dir <path>`
 to inspect an output destination without creating it.
 
+For live rendered evidence, the optional [browser collector](references/browser-observation.md)
+runs through your agent’s existing page-evaluation capability. It records visible
+controls, text styles, geometry and local timing samples without reading form values
+or browser storage. Task operation and screenshots remain explicit host steps.
+
 ## Upgrade to 4.0.0
 
 This release changes command execution defaults. Legacy shell checks need
@@ -200,7 +205,7 @@ Report markers and browser-storage keys keep the internal `anti-slop-*` namespac
 The repair stage lives in [`mop/`](mop/); the path is kept for automation compatibility and is not a separate product. It consumes an audit bundle read-only, acts only on approved items under explicit write authority, renders its own decision dashboard, and hands the result back for re-audit.
 
 ```sh
-python3 mop/scripts/mop_run.py <bundle-dir> --authorized --out <repair-dir>
+python3 mop/scripts/mop_run.py <bundle-dir> --authorized --out <bundle-dir>/repair-dashboard.html
 ```
 
 The audit dashboard puts findings and decisions before the detailed review method. Filters affect active findings and enhancements; strengths and closed history remain visible. Each edit reports whether it saved in this browser, and a detected change from another tab stops the save rather than replacing that value. Download decisions for a portable copy.

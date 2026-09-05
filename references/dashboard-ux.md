@@ -96,3 +96,17 @@ checks, not proof of the plan's human usability or visual-design gate.
 The neutral browser review confirmed decision counts, note/history previews, and
 keyboard selection. Clipboard contents and download completion could not be
 verified through that browser session; success feedback alone is not that evidence.
+
+
+## Repair evidence navigation
+
+Finding and Sources & method form a labeled tab set. Arrow keys, Home and End
+move selection and focus; Tab reaches the selected panel. Developer notes have
+persistent labels. Category names remain visible without their machine keys;
+item identities remain in data attributes and exports. These refinements preserve
+the document layout and introduce no extra animation.
+
+The clean-install engineering walkthrough reproduced two path failures. Repair
+preparation now rejects a directory output before writing preparation artifacts,
+and verifier receipts default beside the registry when the bundle is elsewhere.
+The README names an HTML output file explicitly.

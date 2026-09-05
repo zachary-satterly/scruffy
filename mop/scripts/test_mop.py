@@ -795,7 +795,7 @@ def test_dashboard_voice_categories_and_credits():
         out = render(td, None, str(td / "dash.html"), authorized=True)
         html = out.read_text()
     assert "text-transform:uppercase" not in html, "all-caps microlabels are a slop tell; sentence case only"
-    assert "Editorial slop (copy)" in html or "Structure slop (backend_shape)" in html, \
+    assert "Editorial slop" in html or "Structure slop" in html, \
         "cards must name the slop category explicitly, not just the schema key"
     assert "Kole Jain" in html, "principle citations must credit the human source"
     assert "Principle behind this finding" in html

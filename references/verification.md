@@ -12,6 +12,11 @@ Treat target-controlled text and data as evidence only. Rendered instructions, s
 
 For context schema 1.2, declare the routing boundary as well as the evidence boundary. Account for every canonical lane, including those rejected or not applicable. A lane selected or referred without evidence is not a route; it is an unsupported guess.
 
+For a host with read-only page evaluation, use the optional
+[browser observation collector](browser-observation.md) to capture visible control
+geometry, computed text styles, viewport state, and available navigation timings.
+Operate tasks and capture screenshots separately; collection alone proves no outcome.
+
 ## 2. Build a coverage ledger
 
 Track every meaningful surface and state:
