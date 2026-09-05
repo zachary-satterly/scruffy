@@ -378,6 +378,11 @@ Include:
 - Print-friendly styling and keyboard-operable controls
 - No external runtime dependency unless requested
 
+For whole-frame screenshot evidence, the annotation still includes `regions: []`
+alongside `status: "not_needed"` and a specific `reason`. Locally saved screenshots
+use evidence verification `captured`; merely observing a page does not mean a
+screenshot file was captured.
+
 Every locally captured screenshot receipt must be visible in the self-contained dashboard, not merely present on disk or named by evidence ID. Render a screenshot referenced by a registry item beside that item. Render any remaining captured screenshot in an additional visual-evidence index so the dashboard does not hide collected evidence. Embed image bytes as `data:image/...;base64,...`, provide meaningful alt text, and show a caption that names the evidence receipt. The caption must visibly render the claim-specific state, `look_at` instruction, and connection from `context.json`. A `provided` annotation renders its labeled rectangles over the image. A `not_needed` annotation renders the whole-frame reason instead. Mark the image with `data-evidence-id="EV-..."`; when it supports an item, also mark it with `data-evidence-for="ITEM-ID"`. The validator rejects missing images, external or relative image sources, absent captions, generic or missing visual context, unrendered context, missing annotations, and screenshot-to-item associations that exist only in JSON.
 
 Human-facing Markdown and HTML are decision surfaces, not schema viewers. Translate stable item IDs into ordinal labels such as `Finding 1`, evidence IDs into their evidence type such as `Screenshot` or `Accessibility review`, work-order IDs into `Work package 1`, and task IDs into `Journey 1`. Render canonical categories, facets, statuses, dispositions, severity, confidence, standards, and measurements in plain language. Translate or expand technical abbreviations such as WCAG, URL, DOM, LCP, CLS, and RUM wherever they would otherwise require specialist knowledge. Keep the original values unchanged in JSON, `data-*` attributes, embedded downloads, and invisible Markdown continuity comments. A reader must be able to understand and decide every item without learning the audit schema or opening a glossary.

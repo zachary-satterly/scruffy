@@ -110,3 +110,24 @@ The clean-install engineering walkthrough reproduced two path failures. Repair
 preparation now rejects a directory output before writing preparation artifacts,
 and verifier receipts default beside the registry when the bundle is elsewhere.
 The README names an HTML output file explicitly.
+
+
+## Subsequent desktop acceptance checks
+
+Chrome desktop export was verified beyond success feedback: the operating-system
+clipboard matched the complete handoff preview, and the downloaded decision JSON
+matched the embedded decision document. The browser-session clipboard API had
+returned empty; that API response did not describe the operating-system clipboard.
+This proves the tested desktop path, not every host or browser.
+
+Rendered text sampling found low-emphasis instructions at 4.41:1 on the page
+background, and a neutral reviewer found small red header text at 4.46:1. The
+instruction token now matches the audit dashboard's darker token (5.83:1 on that
+background); header text uses the secondary text color. Regression checks protect
+these pairs against the [ordinary-text contrast criterion](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html).
+This is a bounded contrast check, not a conformance statement.
+
+Repair preparation also refreshes an empty directions scaffold after work becomes
+approved. It preserves supplied top-level metadata, leaves generated directions
+unselected, and never replaces nonempty authored groups. Reopening without another
+change leaves the file untouched.

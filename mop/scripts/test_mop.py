@@ -1006,6 +1006,37 @@ def test_mop_run_reopens_unselected_draft_without_rewriting():
         assert directions.read_bytes() == selected_bytes
 
 
+def test_mop_run_populates_empty_scaffold_after_approval():
+    import subprocess
+    with tempfile.TemporaryDirectory() as td:
+        bundle_dir = Path(td) / "sample-audit"
+        shutil.copytree(FIXTURE, bundle_dir)
+        decisions_path = bundle_dir / "decisions.json"
+        decisions = json.loads(decisions_path.read_text())
+        for row in decisions["decisions"]:row["decision"] = "defer"
+        _write_json(decisions_path, decisions)
+        command = [sys.executable, str(REPO / "scripts/mop_run.py"), str(bundle_dir), "--authorized"]
+        first = subprocess.run(command, text=True, capture_output=True)
+        assert first.returncode == 0, first.stderr
+        path = bundle_dir / "directions.json"
+        empty = json.loads(path.read_text())
+        assert empty["groups"] == []
+        empty["operator_note"] = "Preserve this supplied field."
+        _write_json(path, empty)
+        for row in decisions["decisions"]:
+            if row["item_id"] == "AS-05":row["decision"] = "approve"
+        _write_json(decisions_path, decisions)
+        second = subprocess.run(command, text=True, capture_output=True)
+        assert second.returncode == 0, second.stderr
+        filled = json.loads(path.read_text())
+        assert filled["groups"] and all(g["selected"] is None for g in filled["groups"])
+        assert filled["operator_note"] == empty["operator_note"]
+        original = path.read_bytes()
+        third = subprocess.run(command, text=True, capture_output=True)
+        assert third.returncode == 0, third.stderr
+        assert path.read_bytes() == original
+
+
 def _run():
     tests = [v for k, v in sorted(globals().items()) if k.startswith("test_")]
     failed = 0

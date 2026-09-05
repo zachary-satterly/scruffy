@@ -564,7 +564,7 @@ _HEAD = """<!doctype html><html lang="en" data-theme="light"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Scruffy — repair decision dashboard</title><style>
 :root{--fs:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,Menlo,monospace;
---paper:#e9eaec;--surface:#fff;--lane:#f2f3f4;--ink:#14161a;--ink2:#4d525c;--ink3:#6d6b69;--rule:#dcdee1;
+--paper:#e9eaec;--surface:#fff;--lane:#f2f3f4;--ink:#14161a;--ink2:#4d525c;--ink3:#595957;--rule:#dcdee1;
 --brand:#d40f2e;--acton:#fff;--cob:#2a53d8;--crit:#fdeceb;--ok:#1f6b3f;--ok-soft:#e7f2ec;--warn:#8a5a06;--warn-soft:#f6efe2;
 --radius:8px;--shadow:0 1px 2px rgb(20 22 26/.06),0 8px 24px rgb(20 22 26/.05)}
 color-scheme:light}
@@ -573,7 +573,7 @@ font-variant-numeric:tabular-nums;padding:32px 20px 80px}.wrap{max-width:920px;m
 code{font-family:var(--mono);font-size:.9em}
 img.brand{display:block;max-height:96px;width:auto;margin:0 0 12px}
 header{border-bottom:1px solid var(--rule);padding-bottom:20px;margin-bottom:20px}
-.kick{font-size:11px;color:var(--brand);font-weight:600}
+.kick{font-size:11px;color:var(--ink2);font-weight:600}
 h1{font-size:25px;margin:8px 0 4px}.target{font-size:12.5px;color:var(--ink3)}
 .caps{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-bottom:16px}
 .cap{border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);padding:12px 14px;box-shadow:var(--shadow)}

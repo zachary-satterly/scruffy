@@ -70,6 +70,17 @@ def main(argv=None) -> int:
         directions = json.loads(directions_path.read_text(encoding="utf-8"))
         notes = check_directions(directions, plan, bundle=bundle, bundle_dir=bundle_dir, allow_unselected_drafts=True)
         directions_state = "checked"
+        # An initial review with no approved design work legitimately writes an
+        # empty scaffold. Approval later must make its newly available choices
+        # visible without replacing any authored group or selecting a direction.
+        if directions.get("groups") == []:
+            fresh = scaffold_directions(plan, preflight.get("augmentations"), bundle=bundle, templates_dir=args.templates)
+            if fresh["groups"]:
+                directions["groups"] = fresh["groups"]
+                directions["reference_sources"] = list(dict.fromkeys(directions.get("reference_sources", []) + fresh["reference_sources"]))
+                notes = check_directions(directions, plan, bundle=bundle, bundle_dir=bundle_dir, allow_unselected_drafts=True)
+                directions_path.write_text(json.dumps(directions, indent=1, ensure_ascii=False) + "\n", encoding="utf-8")
+                directions_state = "scaffolded newly approved work"
     else:
         directions = scaffold_directions(
             plan, preflight.get("augmentations"), bundle=bundle, templates_dir=args.templates
