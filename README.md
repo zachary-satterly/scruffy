@@ -60,6 +60,17 @@ Use `.agents/skills/scruffy` inside a project to install for that repository onl
 
 Point the agent at the root `SKILL.md`. Claude Code and Codex load that same file; `.claude-plugin/` and `agents/openai.yaml` hold distribution metadata only, and `skills/scruffy/SKILL.md` is a generated adapter that delegates to the root. An agent without a live browser or file access falls back to static analysis and marks every runtime check as not run.
 
+## Check your installation
+
+```sh
+python3 scripts/doctor.py
+```
+
+The diagnostic checks package files, metadata, Python, optional test/host commands,
+and reports what remains unverified. It does not launch a browser or inspect
+credentials. Use `--json` for a machine-readable result and `--output-dir <path>`
+to inspect an output destination without creating it.
+
 ## Upgrade to 4.0.0
 
 This release changes command execution defaults. Legacy shell checks need
@@ -332,6 +343,18 @@ accuracy, false positives, regressions, and cost. These are development goals,
 not installed capabilities or evidence of competitive superiority. Evaluations
 must distinguish workflow checks from actual discovery and repair outcomes; a
 healthy control may correctly produce no findings.
+
+## Evaluation and user research
+
+The [product brief](references/product-brief.md) defines the initial user and task.
+The [comparison coordinator](references/comparison-study.md) prepares frozen trial
+packets and summarizes externally supplied, reviewed results; it does not run models
+or certify independence. Incomplete studies produce no aggregate comparison.
+
+The [user-study kit](references/user-study-kit.md) provides recruitment drafts,
+neutral session tasks, and observation fields. The [public-proof kit](references/public-proof-kit.md)
+provides case-study, release, and portfolio templates. These are research tools and
+preparation materials, not evidence of adoption or competitive superiority.
 
 ## Boundaries
 
