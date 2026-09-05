@@ -192,7 +192,9 @@ The repair stage lives in [`mop/`](mop/); the path is kept for automation compat
 python3 mop/scripts/mop_run.py <bundle-dir> --authorized --out <repair-dir>
 ```
 
-The audit dashboard's **Copy AI handoff** button copies a paste-ready instruction — the target, the approved item IDs, `scripts/verify_fixes.py --execute`, and where to write `verification.json` — so approvals leave the browser as a task rather than as raw data. [`references/fix-loop.md`](references/fix-loop.md) is the protocol the receiving session follows.
+The audit dashboard puts findings and decisions before the detailed review method. Filters affect active findings and enhancements; strengths and closed history remain visible. Each edit reports whether it saved in this browser, and a detected change from another tab stops the save rather than replacing that value. Download decisions for a portable copy.
+
+The **Developer handoff** section lists approved active work and previews the exact instructions before **Copy AI handoff** copies them. The handoff includes the target, approved item IDs, `scripts/verify_fixes.py --execute`, and the absolute bundle directory for `verification.json`. Copying does not start a repair. **Undo last edit** restores a decision or note while retaining decision history; imports can also be undone during the session. [`references/fix-loop.md`](references/fix-loop.md) governs implementation; [`references/dashboard-ux.md`](references/dashboard-ux.md) documents the interface and its verification boundaries.
 
 Prefer an argument array for each command check:
 

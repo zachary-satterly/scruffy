@@ -176,7 +176,8 @@ def decision_control(item: dict[str, Any], decision: dict[str, Any] | None) -> s
     return f"""
       <div class="decision-row">
         <label>Decision<select data-decision-for="{item_id}">{options}</select></label>
-        <label>Note<input data-note-for="{item_id}" value="{esc(note)}"></label>
+        <label>Note for the developer<input data-note-for="{item_id}" value="{esc(note)}"></label>
+        <p id="save-{item_id}" class="decision-feedback" role="status"></p>
       </div>"""
 
 
@@ -328,6 +329,10 @@ def item_html(
             f'{esc(language)} · signals checked: {esc(families)}.</p>'
             '<p>This checks writing quality only; it does not guess who or what wrote the copy.</p></details>'
         )
+    heading = humanize_text(item['title'], item_labels=item_labels, evidence_assets=evidence_assets)
+    plain = item.get('plain') or heading
+    heading_html = (f'<h3 class="plain-lead">{esc(heading)}</h3>' if plain == heading else
+                    f'<p class="plain-lead">{esc(plain)}</p><h3>{esc(heading)}</h3>')
     return f"""
     <article class="registry-item" data-item-id="{item_id}" data-kind="{esc(item['kind'])}" data-status="{esc(item['status'])}" data-severity="{esc(item['severity'])}">
       <div class="item-rail">
@@ -337,8 +342,7 @@ def item_html(
         <span class="cat-chip">{esc(plain_category_label(item['category']))}</span>
       </div>
       <div class="item-body">
-        <p class="plain-lead">{esc(item.get('plain') or humanize_text(item['title'], item_labels=item_labels, evidence_assets=evidence_assets))}</p>
-        <h3>{esc(humanize_text(item['title'], item_labels=item_labels, evidence_assets=evidence_assets))}</h3>
+        {heading_html}
         <p class="meta">{esc(' · '.join(meta_parts))}{destination}</p>
         <p>{esc(humanize_text(item['observation'], item_labels=item_labels, evidence_assets=evidence_assets))}</p>
         {evidence_html(item, context, base, item_labels)}
@@ -468,7 +472,7 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
     handoff_json = json.dumps(
         {
             "target": str(registry.get("target") or "the audited product"),
-            "bundle": str(context_path.parent),
+            "bundle": str(context_path.resolve().parent),
         },
         ensure_ascii=False,
     ).replace("</", "<\\/")
@@ -495,15 +499,14 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
     hero = next((i for i in prioritized_findings if i["status"] in {"open", "needs-verification"}), None)
     if hero:
         hero_html = (
-            f'<p class="eyebrow">Independent product review · '
-            f'{open_findings + open_enhancements} items awaiting decision</p>'
+            f'<p class="eyebrow">Scruffy / Product review</p>'
             f'<h1>{esc(humanize_text(hero["title"], item_labels=item_labels, evidence_assets=evidence_assets))}</h1>'
             f'<p class="target">{esc(item_labels.get(hero["id"], "Finding"))} · {esc(plain_category_label(hero["category"]))} · '
             f'{esc(severity_label(hero))} · decide this first, then review <a href="#findings">the remaining items below</a>.</p>'
         )
     else:
         hero_html = (
-            '<p class="eyebrow">Independent product review</p>'
+            '<p class="eyebrow">Scruffy / Product review</p>'
             f'<h1>{esc(humanize_text(title, item_labels=item_labels, evidence_assets=evidence_assets))}</h1>'
         )
     strip_html = (
@@ -543,7 +546,7 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{esc(humanize_text(title, item_labels=item_labels, evidence_assets=evidence_assets))}</title>
   <style>
-    :root{{--paper:#e9eaec;--surface:#fff;--lane:#f2f3f4;--ink:#14161a;--ink2:#4d525c;--ink3:#6d6b69;--rule:#dcdee1;
+    :root{{--paper:#e9eaec;--surface:#fff;--lane:#f2f3f4;--ink:#14161a;--ink2:#4d525c;--ink3:#595957;--rule:#dcdee1;
       --brand:#d40f2e;--action-on:#fff;--link:#2a53d8;--critical:#b42318;--critical-soft:#fdeceb;--ok:#1f6b3f;--ok-soft:#e7f2ec;
       --warn:#8a5a06;--warn-soft:#f6efe2;--violet:#6f42c1;--violet-soft:#f0eafd;--radius:8px;
       --shadow:0 1px 2px rgb(20 22 26/.06),0 8px 24px rgb(20 22 26/.05);color-scheme:light;
@@ -576,7 +579,7 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
     th{{color:var(--ink3);background:var(--lane);text-align:left;font:700 10.5px/1.4 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}}
     th,td{{padding:11px 13px;border-bottom:1px solid var(--rule);vertical-align:top}} td{{overflow-wrap:anywhere}} tr:last-child td{{border-bottom:0}}
     .toolbar{{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:9px;margin:20px 0;padding:12px 14px;background:rgba(255,255,255,.96);border:1px solid var(--rule);border-radius:var(--radius);box-shadow:var(--shadow)}}
-    .toolbar button,.toolbar label{{border:1px solid var(--rule);background:var(--lane);color:var(--ink);padding:9px 13px;cursor:pointer;font:700 .78rem/1 Arial,sans-serif;border-radius:var(--radius)}}
+    .toolbar button,.toolbar label{{min-height:44px;border:1px solid var(--rule);background:var(--lane);color:var(--ink);padding:9px 13px;cursor:pointer;font:700 .78rem/1 Arial,sans-serif;border-radius:var(--radius)}}
     .toolbar button.primary{{background:var(--brand);border-color:var(--brand);color:var(--action-on)}}
     .toolbar input{{position:absolute;inline-size:1px;block-size:1px;opacity:.01}}
     .registry-item{{display:grid;grid-template-columns:118px minmax(0,1fr);gap:24px;padding:26px 0;border-top:1px solid var(--rule)}}
@@ -599,6 +602,8 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
     .cat-chip{{padding:5px 9px;border-radius:6px;border:1px solid var(--rule);color:var(--ink3);font:800 .64rem/1 Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}}
     .decision-row{{display:grid;grid-template-columns:170px 1fr;gap:11px;margin-top:19px;padding:15px 16px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);box-shadow:var(--shadow)}}
     .decision-row>*{{min-width:0}}
+    .decision-feedback{{grid-column:1/-1;margin:0;font-size:.82rem;color:var(--ink2)}}
+    .decision-feedback:empty{{display:none}} .decision-feedback[data-tone="error"]{{color:var(--critical)}}
     .decision-row label{{color:var(--ink3);font:700 .72rem/1.3 Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase}}
     .decision-row select,.decision-row input{{width:100%;margin-top:5px;padding:9px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius)}}
     .evidence-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin:18px 0}}
@@ -625,10 +630,35 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
     footer{{color:var(--ink3);background:var(--lane);border-top:1px solid var(--rule)}} footer .wrap{{padding:22px 0;font:.8rem/1.5 Arial,sans-serif}}
     [hidden]{{display:none!important}}
     @media(max-width:760px){{.mast .wrap,.registry-item,.item-columns,.decision-row,.evidence-grid>figure:only-child{{grid-template-columns:1fr}} .toolbar{{position:static}} .evidence-grid>figure:only-child figcaption{{padding:8px 3px 0}} .verdict{{max-width:none}} .registry-item{{gap:11px}} .item-rail{{flex-direction:row;align-items:center;flex-wrap:wrap}} .strip{{gap:18px}} .strip .strip-target{{margin-left:0}}}}
+    .review-nav{{display:flex;flex-wrap:wrap;gap:8px 24px;padding:18px 0;border-bottom:1px solid var(--rule)}}
+    .review-nav a{{font-size:.9rem;color:var(--ink);padding:6px 0;text-decoration-thickness:1px}}
+    .review-desk{{display:flex;align-items:center;justify-content:space-between;gap:24px;border-block:1px solid var(--rule);padding:20px 0;margin-top:28px}}
+    .review-desk h2{{margin:0;font-size:.8rem;letter-spacing:.04em;text-transform:none}}
+    .review-desk h2:after{{display:none}} .review-desk p{{margin:8px 0 0}}
+    #decision-summary{{font-size:1.1rem;font-weight:600}}
+    .action-link{{white-space:nowrap;text-underline-offset:5px}}
+    .report-context,.handoff-preview,.data-tools{{margin:24px 0;border-block:1px solid var(--rule);padding:16px 0}}
+    summary{{cursor:pointer;font-weight:600;padding:8px 0;line-height:1.5}}
+    summary::marker{{color:var(--brand)}}
+    .handoff-actions{{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;align-items:center}}
+    .handoff-actions button{{padding:12px 16px;border:1px solid var(--rule);border-radius:4px;background:var(--surface);color:var(--ink);cursor:pointer}}
+    .handoff-actions .primary{{background:var(--brand);border-color:var(--brand);color:#fff}}
+    button:disabled{{opacity:.5;cursor:not-allowed}}
+    .approved-list{{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit;line-height:1.7;border-left:3px solid var(--brand);padding:8px 18px}}
+    #handoff-text{{display:block;width:100%;margin-top:8px;padding:16px;border:1px solid var(--rule);background:var(--surface);color:var(--ink);font:.85rem/1.6 monospace;resize:vertical}}
+    .import-label{{display:grid;gap:6px;font-size:.9rem}} .import-label input{{max-width:100%}}
+    #save-status[data-tone="error"],.status[data-tone="error"]{{color:var(--critical)}}
+    .status{{color:var(--ink2)}} #filter-status{{margin-left:auto;align-self:center}}
+    section,details[id]{{scroll-margin-top:24px}}
+    @media(prefers-reduced-motion:no-preference){{
+      .decision-row{{transition:border-color 140ms ease-out,background-color 140ms ease-out}}
+      .decision-row:focus-within{{border-color:var(--brand);background-color:var(--lane)}}
+    }}
+    @media(max-width:760px){{.review-desk{{align-items:flex-start;flex-direction:column;gap:16px}}.review-nav{{gap:6px 18px}}.handoff-actions button{{min-height:44px}}}}
     @media print{{
       :root{{color:#141414;background:#fff;font-family:Georgia,"Times New Roman",serif}}
       body,.mast,.strip,.strip-holder,footer{{background:#fff!important;color:#141414}}
-      .toolbar,.decision-row{{display:none}}
+      .toolbar,.decision-row,.review-nav,.review-desk,.handoff-actions,.handoff-preview,.data-tools{{display:none}}
       .mast{{border-bottom:3px double #141414}} .eyebrow,.target,.strip>div>span,.section-note,.meta,.quiet{{color:#5c5c56}}
       h1,.item-body h3,.subhead{{color:#141414}} h2{{color:#141414}} h2:after{{border-color:#141414}}
       .verdict{{background:#fff;border:1.5px solid #141414;box-shadow:none;color:#141414;border-radius:0}}
@@ -663,8 +693,24 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
 <body>
   <header class="mast"><div class="wrap"><div>{hero_html}</div><div class="verdict">Overall result<strong>{esc(humanize_text(outcome.get('label','Insufficient evidence'), item_labels=item_labels, evidence_assets=evidence_assets))}</strong></div></div></header>
   <div class="strip-holder"><div class="wrap">{strip_html}</div></div>
+  <nav class="review-nav wrap" aria-label="Review sections"><a href="#findings">Review findings</a><a href="#enhancements">Enhancements</a><a href="#handoff">Prepare handoff</a><a href="#review-context">Scope &amp; evidence</a><a href="#resolved">History</a></nav>
   <main class="wrap">
     <section id="outcome"><h2>Outcome</h2><p class="lede">{esc(humanize_text(outcome.get('summary',''), item_labels=item_labels, evidence_assets=evidence_assets))}</p><p class="section-note"><strong>Confidence:</strong> {esc(str(outcome.get('confidence','unknown')).title())}</p></section>
+    <aside class="review-desk" aria-label="Your decisions">
+      <div><h2>Your decisions</h2><p id="decision-summary">Loading decisions…</p><p id="save-status" class="quiet" role="status">Changes are saved in this browser. Download decisions to keep a portable copy.</p></div>
+      <a class="action-link" href="#handoff">Review approved work <span aria-hidden="true">→</span></a>
+    </aside>
+    <p class="section-note"><a href="#checks-not-run">Review what was not tested</a> before approving changes. Approval does not mean a repair is complete.</p>
+    <section id="findings"><h2>Findings</h2><div class="toolbar" role="group" aria-label="Filter active findings and enhancements"><button data-filter="all" class="primary" aria-pressed="true">All active</button><button data-filter="open" aria-pressed="false">Confirmed</button><button data-filter="needs-verification" aria-pressed="false">Needs more evidence</button><span id="filter-status" class="quiet" role="status"></span></div>{section_items('Address first','The highest-priority findings are shown first; all findings remain available below.',prioritized_findings,decision_map,context,context_path.parent,item_labels)}{section_items('Other active findings','Confirmed findings and items that still need more evidence.',additional_findings,decision_map,context,context_path.parent,item_labels)}</section>
+    <section id="enhancements"><h2>Optional enhancements</h2>{enhancement_html}</section>
+    <section id="handoff"><h2>Developer handoff</h2><p class="section-note">Only approved active items enter the work list. Copying prepares instructions; it does not start a repair.</p>
+      <pre id="approved-list" class="approved-list"></pre>
+      <details class="handoff-preview"><summary>Preview the exact handoff</summary><label for="handoff-text" class="quiet">Instructions and decision history</label><textarea id="handoff-text" readonly rows="12" spellcheck="false"></textarea></details>
+      <div class="handoff-actions"><button id="copy-handoff" class="primary">Copy AI handoff</button><button id="download-decisions">Download decisions</button><button id="undo-decision" disabled>Undo last edit</button></div>
+      <p id="ui-status" class="status" role="status" aria-live="polite"></p>
+      <details class="data-tools"><summary>Import or export review data</summary><div class="handoff-actions"><button id="download-findings">Download full audit data</button><button id="copy-decisions">Copy decisions</button><label class="import-label">Import decisions<input id="import-decisions" type="file" accept="application/json"></label></div><p class="quiet">Import replaces this browser’s decisions for the matching revision. You can undo the import.</p></details>
+    </section>
+    <details class="report-context" id="review-context"><summary>Scope, evidence, and review method</summary>
     <section id="product-frame"><h2>What this product is meant to do</h2>{table_html(['Question','Answer','How we know'],product_table_rows)}</section>
     <section id="task-ledger"><h2>Did real journeys work?</h2><p class="section-note">Each row shows a task we performed, what happened, and the supporting records.</p>{table_html(['Journey','Outcome','Goal','What happened','Supporting records'],task_table_rows)}</section>
     {additional_visual_evidence}
@@ -673,8 +719,7 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
     <section id="assumptions"><h2>Assumptions that could change the result</h2>{assumptions_html}</section>
     <section id="referrals"><h2>Specialist referrals</h2>{referrals_html}</section>
     <section id="score"><h2>Quality scores, highest concern first</h2><p class="section-note">Zero means clear; three means a major problem. “Not scored” means the review did not have enough evidence.</p>{table_html(['Area','Result','Why'],score_table_rows)}</section>
-    <section id="findings"><h2>Findings</h2><div class="toolbar" aria-label="Review controls"><button data-filter="all" class="primary">All open items</button><button data-filter="open">Open</button><button data-filter="needs-verification">Needs more evidence</button><button id="download-findings">Download full audit data</button><button id="download-decisions">Download decisions</button><button id="copy-decisions">Copy decisions</button><button id="copy-handoff">Copy AI handoff</button><label>Import decisions<input id="import-decisions" type="file" accept="application/json"></label></div><p id="ui-status" class="status" aria-live="polite"></p>{section_items('Address first','The highest-priority findings are shown first; all findings remain available below.',prioritized_findings,decision_map,context,context_path.parent,item_labels)}{section_items('Other active findings','Confirmed findings and items that still need more evidence.',additional_findings,decision_map,context,context_path.parent,item_labels)}</section>
-    <section id="enhancements"><h2>Optional enhancements</h2>{enhancement_html}</section>
+    </details>
     <section id="strengths"><h2>Strengths to preserve</h2>{section_items('Preserve','These existing qualities should survive any repair work.',strengths,decision_map,context,context_path.parent,item_labels)}</section>
     <section id="resolved"><h2>Closed concerns</h2>{section_items('Resolved items','Earlier concerns remain visible so the review history stays complete.',resolved,decision_map,context,context_path.parent,item_labels)}</section>
     <section id="reconciliation"><h2>Review history</h2>{table_html(['Item','Current title','Status','What changed','Replaced by','Reason'],reconciliation_rows,'reconciliation')}</section>
@@ -686,7 +731,7 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
     const registry={registry_json};
     const embeddedDecisions={decisions_json};
     const storageKey={json.dumps(storage_key)};
-    const itemRows=[...document.querySelectorAll('[data-item-id]')];
+    const itemRows=[...document.querySelectorAll('[data-item-id]')].filter(row=>['finding','enhancement'].includes(row.dataset.kind)&&['open','needs-verification'].includes(row.dataset.status));
     const clone=value=>JSON.parse(JSON.stringify(value));
     const baseRows=Object.fromEntries(embeddedDecisions.decisions.map(row=>[row.item_id,clone(row)]));
     const decisionItems=new Map(registry.items.filter(item=>['finding','enhancement'].includes(item.kind)).map(item=>[item.id,item]));
@@ -713,18 +758,32 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
       }}
       return clone(incoming);
     }};
+    let storageBaseline=null;
     const loadLocal=()=>{{
       try{{
-        const raw=localStorage.getItem(storageKey);
+        const raw=localStorage.getItem(storageKey);storageBaseline=raw;
         return raw===null?null:validateDecisionState(JSON.parse(raw));
       }}catch(error){{document.getElementById('ui-status').textContent=`Saved decisions rejected: ${{error.message}}`;return null}}
     }};
     let state=loadLocal()||clone(embeddedDecisions);
     const rowFor=id=>state.decisions.find(row=>row.item_id===id);
-    const persist=()=>{{try{{localStorage.setItem(storageKey,JSON.stringify(state));return true}}catch{{return false}}}};
+    const undoStack=[];
+    let lastEditKey=null;
+    const remember=(key=null)=>{{if(key===null||key!==lastEditKey){{undoStack.push(clone(state));if(undoStack.length>30)undoStack.shift()}}lastEditKey=key}};
+    const persist=(itemId=null)=>{{
+      const local=itemId?document.getElementById(`save-${{itemId}}`):null;
+      const feedback=(message,tone)=>{{if(local){{local.textContent=message;local.dataset.tone=tone}}}};
+      const status=document.getElementById('save-status');
+      try{{
+        if(localStorage.getItem(storageKey)!==storageBaseline)throw new Error('Decisions changed in another tab. Download your edits before reloading to review the saved version.');
+        const serialized=JSON.stringify(state);localStorage.setItem(storageKey,serialized);storageBaseline=serialized;
+        status.textContent='Saved in this browser. Download decisions to keep a portable copy.';status.dataset.tone='saved';feedback('Saved in this browser.','saved');return true;
+      }}catch(error){{status.textContent=error.message?.startsWith('Decisions changed')?error.message:'Not saved in this browser. Download decisions to keep your edits.';status.dataset.tone='error';feedback(status.textContent,'error');return false}}
+    }};
     const hydrate=()=>{{document.querySelectorAll('[data-decision-for]').forEach(control=>{{const row=rowFor(control.dataset.decisionFor);control.value=row?.decision||'pending'}});document.querySelectorAll('[data-note-for]').forEach(control=>{{const row=rowFor(control.dataset.noteFor);control.value=row?.note||''}})}};
-    document.querySelectorAll('[data-decision-for]').forEach(control=>control.addEventListener('change',()=>{{const row=rowFor(control.dataset.decisionFor);if(!row||!['open','needs-verification'].includes(decisionItems.get(row.item_id)?.status)||!choices.has(control.value))return;row.history=row.history||[];row.history.push({{decision:row.decision,note:row.note,updated_at:row.updated_at}});row.decision=control.value;row.updated_at=new Date().toISOString();persist()}}));
-    document.querySelectorAll('[data-note-for]').forEach(control=>control.addEventListener('input',()=>{{const row=rowFor(control.dataset.noteFor);if(!row||!['open','needs-verification'].includes(decisionItems.get(row.item_id)?.status))return;row.note=control.value;row.updated_at=new Date().toISOString();persist()}}));
+    document.querySelectorAll('[data-decision-for]').forEach(control=>control.addEventListener('change',()=>{{const row=rowFor(control.dataset.decisionFor);if(!row||!['open','needs-verification'].includes(decisionItems.get(row.item_id)?.status)||!choices.has(control.value))return;remember();row.history=row.history||[];row.history.push({{decision:row.decision,note:row.note,updated_at:row.updated_at}});row.decision=control.value;row.updated_at=new Date().toISOString();persist(row.item_id);refreshReview()}}));
+    document.querySelectorAll('[data-note-for]').forEach(control=>control.addEventListener('input',()=>{{const row=rowFor(control.dataset.noteFor);if(!row||!['open','needs-verification'].includes(decisionItems.get(row.item_id)?.status))return;remember(`note:${{row.item_id}}`);row.note=control.value;row.updated_at=new Date().toISOString();persist(row.item_id);refreshReview()}}));
+    document.querySelectorAll('[data-note-for]').forEach(control=>control.addEventListener('focus',()=>{{lastEditKey=null}}));
     const download=(name,value)=>{{const blob=new Blob([JSON.stringify(value,null,2)],{{type:'application/json'}});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;link.click();URL.revokeObjectURL(link.href)}};
     document.getElementById('download-findings').addEventListener('click',()=>download(`${{registry.audit_id}}-findings.json`,registry));
     document.getElementById('download-decisions').addEventListener('click',()=>download(`${{registry.audit_id}}-decisions.json`,state));
@@ -749,14 +808,48 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
         '```'
       ].join('\\n');
     }};
+    const approvedRows=()=>state.decisions.filter(row=>row.decision==='approve'&&['open','needs-verification'].includes(decisionItems.get(row.item_id)?.status));
+    const refreshReview=()=>{{
+      const rows=state.decisions.filter(row=>['open','needs-verification'].includes(decisionItems.get(row.item_id)?.status));
+      const count=choice=>rows.filter(row=>row.decision===choice).length;
+      document.getElementById('decision-summary').textContent=`${{count('pending')}} undecided · ${{count('approve')}} approved · ${{count('defer')}} deferred · ${{count('reject')}} rejected`;
+      const approved=approvedRows();
+      document.getElementById('approved-list').textContent=approved.length?approved.map((row,index)=>`${{index+1}}. ${{decisionItems.get(row.item_id).title}}${{row.note?' — '+row.note:''}}`).join('\\n'):'No approved work. Review a finding and choose Approve to prepare a handoff.';
+      document.getElementById('copy-handoff').disabled=approved.length===0;
+      document.getElementById('handoff-text').value=approved.length?buildHandoff():'';
+      document.getElementById('undo-decision').disabled=undoStack.length===0;
+    }};
     document.getElementById('copy-handoff').addEventListener('click',async()=>{{
-      const text=buildHandoff();
-      try{{await navigator.clipboard.writeText(text);document.getElementById('ui-status').textContent='Handoff copied. Paste it into your AI task.'}}
-      catch{{download(`${{registry.audit_id}}-decisions.json`,state);document.getElementById('ui-status').textContent='Clipboard unavailable; decisions downloaded instead. Tell your AI to implement only the approved items, run scripts/verify_fixes.py --execute, and write verification.json into the bundle.'}}
+      if(!approvedRows().length)return;
+      try{{await navigator.clipboard.writeText(buildHandoff());document.getElementById('ui-status').textContent='Handoff copied. Paste it into your AI task; no repair has started.'}}
+      catch{{document.getElementById('ui-status').textContent='Clipboard unavailable. Open the preview to select and copy the full handoff, or download decisions.'}}
     }});
-    document.getElementById('import-decisions').addEventListener('change',async event=>{{const file=event.target.files[0];if(!file)return;try{{const incoming=JSON.parse(await file.text());state=validateDecisionState(incoming);hydrate();persist();document.getElementById('ui-status').textContent='Decisions imported and matched to the correct review items.'}}catch(error){{document.getElementById('ui-status').textContent=`Import rejected: ${{error.message}}`}}event.target.value=''}});
-    document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>{{const filter=button.dataset.filter;document.querySelectorAll('[data-filter]').forEach(candidate=>candidate.classList.toggle('primary',candidate===button));itemRows.forEach(row=>{{const active=['open','needs-verification'].includes(row.dataset.status);row.hidden=filter==='all'?!active:row.dataset.status!==filter}})}}));
+    document.getElementById('undo-decision').addEventListener('click',()=>{{
+      if(!undoStack.length)return;
+      const prior=undoStack.pop();lastEditKey=null;
+      for(const row of state.decisions){{
+        const previous=prior.decisions.find(candidate=>candidate.item_id===row.item_id);
+        if(!['open','needs-verification'].includes(decisionItems.get(row.item_id)?.status)||JSON.stringify(row)===JSON.stringify(previous))continue;
+        row.history.push({{decision:row.decision,note:row.note,updated_at:row.updated_at}});
+        row.decision=previous.decision;row.note=previous.note;row.updated_at=new Date().toISOString();
+      }}
+      hydrate();persist();refreshReview();document.getElementById('ui-status').textContent='Last edit undone. Decision history is preserved.';
+    }});
+    document.getElementById('import-decisions').addEventListener('change',async event=>{{const file=event.target.files[0];if(!file)return;try{{const incoming=validateDecisionState(JSON.parse(await file.text()));remember();state=incoming;hydrate();persist();refreshReview();document.getElementById('ui-status').textContent='Decisions imported and matched to the correct review items.'}}catch(error){{document.getElementById('ui-status').textContent=`Import rejected: ${{error.message}}`}}event.target.value=''}});
+    const filterItems=filter=>{{
+      document.querySelectorAll('[data-filter]').forEach(button=>{{const selected=button.dataset.filter===filter;button.classList.toggle('primary',selected);button.setAttribute('aria-pressed',String(selected))}});
+      itemRows.forEach(row=>{{row.hidden=filter!=='all'&&row.dataset.status!==filter}});
+      document.getElementById('filter-status').textContent=`${{itemRows.filter(row=>!row.hidden).length}} of ${{itemRows.length}} active items`;
+    }};
+    document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>filterItems(button.dataset.filter)));
+    // Fragment navigation opens the report context without hiding any evidence.
+    document.querySelectorAll('a[href="#review-context"]').forEach(link=>link.addEventListener('click',()=>{{document.getElementById('review-context').open=true}}));
+    filterItems('all');
+    refreshReview();
     hydrate();
+    const printDetails=new Map();
+    window.addEventListener('beforeprint',()=>{{document.querySelectorAll('details').forEach(detail=>{{printDetails.set(detail,detail.open);detail.open=true}})}});
+    window.addEventListener('afterprint',()=>{{printDetails.forEach((open,detail)=>{{detail.open=open}});printDetails.clear()}});
   </script>
 </body>
 </html>"""

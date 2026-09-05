@@ -1,0 +1,83 @@
+# Dashboard review and handoff
+
+The dashboard helps a product reviewer decide what should change and gives a
+developer an exact work list. The same person may perform both roles. The agent
+receiving a handoff still follows Scruffy's authority and verification contract.
+
+## Interaction model
+
+1. Read the outcome and limitations, then inspect findings and their evidence.
+2. Choose approve, defer, reject, or leave an item undecided; add a developer note.
+3. Review the approved active work and the exact handoff before copying it.
+4. Give the copied instructions to an authorized implementation session.
+5. Review verification in a later audit revision. Approval and copying never
+   change a finding's lifecycle status.
+
+The review method is available in a disclosure after the active review. Navigation
+opens that disclosure when following Scope & evidence. Print opens disclosures
+temporarily, then restores the reader's prior state.
+
+## Design decisions
+
+Three compositions were considered during maintenance:
+
+- A report-first document preserves a familiar report sequence but puts decision
+  controls after the product, task, capability, routing, and scoring tables.
+- A two-pane workbench could keep evidence beside selection, but introduces
+  selection state and a second navigation model before its benefit is tested.
+- A review-first document keeps findings, decisions, and the handoff together,
+  with the detailed method available on demand. This is the implemented direction.
+
+These are design alternatives considered from the existing interface, not three
+user-tested prototypes. The choice remains subject to human usability research.
+
+Preserve the established white/red brand, serif finding headings, and readable
+document structure. Repeated identical title/lead text renders once as a heading;
+distinct plain-language explanations remain visible. Color changes on decision
+focus provide modest orientation. They run only when reduced motion is not
+requested. There is no entrance or idle animation.
+
+## State and recovery
+
+- Filters apply only to active findings and enhancements. Strengths and terminal
+  history remain available regardless of the filter. Selected filters expose
+  pressed state, and a count describes the visible active set.
+- Decisions persist under the compatible browser-storage key. Every write checks
+  that the saved value still matches the value last read or written by this page.
+  A mismatch stops that write and tells the reader to export before reloading.
+  This protects against observed sequential conflicts; localStorage is not a
+  transactional multi-user database and this is not a real-time collaboration guarantee.
+- Storage failure leaves the edits in the current page for export and displays
+  a warning both in the decision summary and at the edited item. It never reports
+  a failed write as saved.
+- Undo keeps up to thirty session snapshots. Consecutive note input during one
+  edit is grouped; decision history records the state being undone. Undo itself
+  does not erase history. Reload clears the undo stack, not saved decisions.
+- Import validates audit, revision, item identity, destination, and terminal
+  history before replacing the current decisions. A valid import is undoable in
+  that session. This is explicit replacement, not automatic history merging.
+- No approved active items means an empty work list and a disabled copy action.
+  Clipboard failure leaves the complete preview available for manual copying.
+- The work preview lists approved active items only. The embedded decisions
+  document remains complete, including deferred, rejected, and historical items.
+
+## Verification boundaries
+
+`scripts/test_dashboard_decisions.py` executes the generated JavaScript in Node,
+including revision binding, malformed imports, active filtering, storage failures,
+sequential tab conflicts, handoff content, undo, note grouping, and print restoration.
+Rendering tests also preserve distinct lead/title content and review-first order.
+These checks do not establish browser usability or accessibility conformance.
+
+A live maintainer walkthrough exercised desktop review, approval, notes, handoff,
+clipboard feedback, reload persistence, and 390- and 320-pixel layouts. No horizontal
+document overflow was observed at those narrow widths. A separate neutral agent
+operated the review and recovery flow and identified repeated finding titles,
+which were subsequently removed. That session encountered a real concurrent
+maintainer edit; it was disclosed and ceased. It was not a fully isolated blind run.
+
+Human developer–reviewer studies, complete assistive-technology testing, measured
+performance budgets, broad browser coverage, and the plan's independent human
+release gate remain open. The separate repair-direction dashboard has not been
+redesigned by this change. Do not present this increment as a completed dashboard
+work package or evidence of improved customer outcomes.
