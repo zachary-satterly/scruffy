@@ -490,7 +490,7 @@ def test_dashboard_terminal_items_are_read_only_history_and_survive_export():
     active_id = b["findings"]["items"][4]["id"]
     assert f'data-item-id="{active_id}"' in html
     assert "var INITIAL_DECISIONS =" in html
-    assert "var doc=JSON.parse(JSON.stringify(INITIAL_DECISIONS));" in html
+    assert "var currentDecisions=JSON.parse(JSON.stringify(INITIAL_DECISIONS));" in html
 
 
 def test_dashboard_hides_direction_groups_when_every_item_is_settled():
@@ -539,7 +539,7 @@ def test_dashboard_exports_only_real_decisions_and_copies_both_artifacts_for_ai(
     assert "buildAIHandoff" in html
     assert "'decisions.json', '```json'" in html
     assert "'directions.json', '```json'" in html
-    assert "Copy failed. Use the JSON downloads." in html
+    assert "Copy failed. Select and copy the exact preview, or use the JSON downloads." in html
 
 
 def test_dashboard_unknown_mime_fails_closed():

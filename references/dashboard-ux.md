@@ -78,6 +78,21 @@ maintainer edit; it was disclosed and ceased. It was not a fully isolated blind 
 
 Human developer–reviewer studies, complete assistive-technology testing, measured
 performance budgets, broad browser coverage, and the plan's independent human
-release gate remain open. The separate repair-direction dashboard has not been
-redesigned by this change. Do not present this increment as a completed dashboard
+release gate remain open. The repair-stage dashboard now also previews the exact handoff, records actual
+decision/note edits with prior history, exposes pressed decision states, and leaves
+timestamps unchanged during copy/export. Its choices are session-only until exported.
+An explicit warning explains refresh/close loss; changed pages request the browser's
+leave-page confirmation (browser support varies). Export does not clear that guard,
+because a download request or clipboard promise cannot prove the user retained a file.
+The broader repair-direction layout and reload persistence remain open. Do not present this increment as a completed dashboard
 work package or evidence of improved customer outcomes.
+
+## Repair-stage checks
+
+`mop/scripts/test_repair_dashboard_state.py` executes its generated script in Node.
+It checks repeat-copy stability, exact preview parity, real-edit history, terminal
+record preservation, pressed state, and clipboard recovery. These are behavior
+checks, not proof of the plan's human usability or visual-design gate.
+The neutral browser review confirmed decision counts, note/history previews, and
+keyboard selection. Clipboard contents and download completion could not be
+verified through that browser session; success feedback alone is not that evidence.

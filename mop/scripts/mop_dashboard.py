@@ -246,7 +246,8 @@ def build_dashboard_html(bundle: dict, plan: dict, assets: dict, base: Path, dir
              f'<b id="c-reject">0</b> rejected &middot; <b id="c-pending">0</b> pending &middot; <b>{settled_count}</b> settled</div>'
              '<div class="acts"><button id="copyAllBtn" type="button" class="primary">Copy AI handoff</button>'
              '<button id="approvePendingBtn" type="button">Approve all pending</button>'
-             '<button id="dlBtn" type="button">Download decisions.json</button></div></div>')
+             '<button id="dlBtn" type="button">Download decisions.json</button></div></div>'
+             '<p class="hint">Edits are not saved automatically. Copy or download before refreshing or closing this page.</p>')
 
     # Direction picker (design lanes): a human selects; recommended is advice only.
     if direction_doc and direction_doc.get("groups"):
@@ -429,7 +430,7 @@ def build_dashboard_html(bundle: dict, plan: dict, assets: dict, base: Path, dir
             p.append('<div class="seg" role="group" aria-label="decision">')
             for opt in ("approve", "defer", "reject"):
                 on = " on" if cur == opt else ""
-                p.append(f'<button type="button" class="b-{opt}{on}" data-set="{opt}">{_DECISION_LABEL[opt]}</button>')
+                p.append(f'<button type="button" class="b-{opt}{on}" data-set="{opt}" aria-pressed="{str(cur == opt).lower()}">{_DECISION_LABEL[opt]}</button>')
             p.append('</div>')
             p.append(f'<input class="note" type="text" placeholder="note (optional)" value="{_e(note)}">')
             p.append('</div>')
@@ -474,7 +475,9 @@ def build_dashboard_html(bundle: dict, plan: dict, assets: dict, base: Path, dir
     p.append('</section>')
 
     p.append('<section class="handoff"><h2>Send choices back</h2>'
-             '<p>Copy the handoff, then paste it into your AI task.</p>'
+             '<p>Copying does not start a repair.</p>'
+             '<details><summary>Preview the exact handoff</summary><label for="repairHandoff">Instructions and choices</label>'
+             '<textarea id="repairHandoff" rows="12" readonly spellcheck="false"></textarea></details>'
              '<div class="acts"><button id="copyAllBottomBtn" type="button" class="primary">Copy AI handoff</button>'
              '<span id="handoffStatus" class="handoff-status" role="status" aria-live="polite"></span></div></section>')
 
@@ -634,6 +637,10 @@ ul.evg{list-style:none;margin:8px 0 0}ul.evg li{margin-bottom:6px}
 .b-clear{font:inherit;font-size:12px;border:1px solid var(--rule);background:var(--surface);color:var(--ink2);border-radius:var(--radius);padding:5px 10px;cursor:pointer}
 .handoff{background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:16px;box-shadow:var(--shadow)}
 .handoff h2{margin-bottom:6px}.handoff p{font-size:12.5px;color:var(--ink2);margin-bottom:12px}
+#repairHandoff{display:block;width:100%;padding:12px;margin:8px 0 16px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);font:13px/1.6 monospace;resize:vertical}
+.handoff summary{padding:12px 0;cursor:pointer;font-weight:600}
+.handoff label{font-size:13px}
+@media(prefers-reduced-motion:no-preference){.seg button{transition:background-color 140ms ease-out,color 140ms ease-out}}
 .handoff-status{align-self:center;font-size:12.5px;color:var(--ink2)}
 footer{margin-top:24px;padding-top:16px;border-top:1px solid var(--rule);font-size:11px;color:var(--ink3);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
 @media(max-width:720px){.decbar{position:static}.acts{width:100%;flex-wrap:wrap}.acts button{flex:1 1 auto}.handoff .acts button{flex:0 1 auto}}
@@ -644,6 +651,23 @@ _SCRIPT = """<script>
   var AUDIT = __AUDIT__;
   var DIRECTIONS = __DIRECTIONS__;
   var INITIAL_DECISIONS = __DECISIONS__;
+  var currentDecisions=JSON.parse(JSON.stringify(INITIAL_DECISIONS));
+  var initialDirections=JSON.stringify(DIRECTIONS);
+  window.addEventListener('beforeunload',function(event){
+    if(JSON.stringify(currentDecisions)!==JSON.stringify(INITIAL_DECISIONS)||JSON.stringify(DIRECTIONS)!==initialDirections){
+      event.preventDefault();event.returnValue='';
+    }
+  });
+  var decisionRows={};currentDecisions.decisions.forEach(function(row){decisionRows[row.item_id]=row;});
+  function recordEdit(el){
+    var row=decisionRows[el.dataset.itemId];
+    if(!row)return;
+    var value=el.dataset.decision||'pending',note=(el.querySelector('.note')||{}).value||'';
+    if(row.decision===value&&row.note===note)return;
+    row.history=row.history||[];
+    row.history.push({decision:row.decision,note:row.note,updated_at:row.updated_at});
+    row.decision=value;row.note=note;row.updated_at=new Date().toISOString();
+  }
   function decisionElements(){return document.querySelectorAll('.decide[data-item-id]');}
   function refresh(){
     var c={approve:0,defer:0,reject:0,pending:0};
@@ -651,13 +675,16 @@ _SCRIPT = """<script>
     ['approve','defer','reject','pending'].forEach(function(k){var n=document.getElementById('c-'+k);if(n)n.textContent=c[k]||0;});
     var bulk=document.getElementById('approvePendingBtn');
     if(bulk){bulk.disabled=!c.pending;bulk.textContent=c.pending?'Approve all pending':'No pending items';}
+    var preview=document.getElementById('repairHandoff');
+    if(preview)preview.value=buildAIHandoff();
     return c;
   }
   function setDecision(el,v){
     var pill=document.querySelector('[data-pill="'+el.dataset.itemId+'"]');
     el.dataset.decision=v; el.className='decide dec-'+v;
-    el.querySelectorAll('.seg button').forEach(function(x){x.classList.toggle('on',x.dataset.set===v);});
+    el.querySelectorAll('.seg button').forEach(function(x){x.classList.toggle('on',x.dataset.set===v);x.setAttribute('aria-pressed',String(x.dataset.set===v));});
     if(pill){pill.className='dpill dpill-'+v; pill.textContent=v.charAt(0).toUpperCase()+v.slice(1);}
+    recordEdit(el);
   }
   decisionElements().forEach(function(el){
     el.querySelectorAll('.seg button').forEach(function(b){
@@ -667,16 +694,11 @@ _SCRIPT = """<script>
       });
     });
   });
-  function build(){
-    var doc=JSON.parse(JSON.stringify(INITIAL_DECISIONS));
-    var byId={};(doc.decisions||[]).forEach(function(row){byId[row.item_id]=row;});
-    decisionElements().forEach(function(el){
-      var row=byId[el.dataset.itemId];
-      if(!row){row={item_id:el.dataset.itemId,decision:'pending',note:'',updated_at:null,decision_source:'current',destination_id:null,history:[]};doc.decisions.push(row);byId[row.item_id]=row;}
-      row.decision=el.dataset.decision||'pending';row.note=(el.querySelector('.note')||{}).value||'';row.updated_at=new Date().toISOString();
-    });
-    return JSON.stringify(doc,null,2);
-  }
+  decisionElements().forEach(function(el){
+    var note=el.querySelector('.note');
+    if(note)note.addEventListener('input',function(){recordEdit(el);refresh();});
+  });
+  function build(){return JSON.stringify(currentDecisions,null,2);}
   function buildAIHandoff(){
     var parts=['Use these exact Scruffy repair choices and preserved decision history for audit '+AUDIT.audit_id+' at revision '+AUDIT.revision_id+'.',
       '', 'decisions.json', '```json', build(), '```'];
@@ -697,9 +719,9 @@ _SCRIPT = """<script>
   function copyHandoff(){
     copyText(buildAIHandoff()).then(function(){
       copyButtons.forEach(function(btn){btn.textContent='Copied \\u2713';});
-      if(handoffStatus)handoffStatus.textContent='Copied. Paste it into your AI task.';
+      if(handoffStatus)handoffStatus.textContent='Copied. Paste it into your AI task; no repair has started.';
       setTimeout(function(){copyButtons.forEach(function(btn){btn.textContent='Copy AI handoff';});},1600);
-    }).catch(function(){if(handoffStatus)handoffStatus.textContent='Copy failed. Use the JSON downloads.';});
+    }).catch(function(){if(handoffStatus)handoffStatus.textContent='Copy failed. Select and copy the exact preview, or use the JSON downloads.';});
   }
   copyButtons.forEach(function(btn){btn.addEventListener('click',copyHandoff);});
   var approvePendingBtn=document.getElementById('approvePendingBtn');
@@ -717,6 +739,7 @@ _SCRIPT = """<script>
     var b=new Blob([build()],{type:'application/json'}); var u=URL.createObjectURL(b);
     var a=document.createElement('a'); a.href=u; a.download='decisions.json'; document.body.appendChild(a); a.click();
     document.body.removeChild(a); URL.revokeObjectURL(u);
+    if(handoffStatus)handoffStatus.textContent='Download requested. Check your downloads for decisions.json.';
   });
   document.querySelectorAll('.tab').forEach(function(t){
     t.addEventListener('click', function(){
@@ -733,6 +756,7 @@ _SCRIPT = """<script>
       gEl.querySelectorAll('input[type=radio]').forEach(function(r){
         r.addEventListener('change', function(){
           DIRECTIONS.groups.forEach(function(g){ if (g.id === gid) g.selected = r.value; });
+          refresh();
           gEl.querySelectorAll('label.dir').forEach(function(l){
             l.classList.toggle('on', l.dataset.directionId === r.value);
           });
@@ -741,6 +765,7 @@ _SCRIPT = """<script>
       var clear = gEl.querySelector('[data-clear-group]');
       if (clear) clear.addEventListener('click', function(){
         DIRECTIONS.groups.forEach(function(g){ if (g.id === gid) g.selected = null; });
+        refresh();
         gEl.querySelectorAll('input[type=radio]').forEach(function(r){ r.checked = false; });
         gEl.querySelectorAll('label.dir').forEach(function(l){ l.classList.remove('on'); });
       });
@@ -751,6 +776,7 @@ _SCRIPT = """<script>
       var u = URL.createObjectURL(b); var a = document.createElement('a');
       a.href = u; a.download = 'directions.json'; document.body.appendChild(a); a.click();
       document.body.removeChild(a); URL.revokeObjectURL(u);
+      if(handoffStatus)handoffStatus.textContent='Download requested. Check your downloads for directions.json.';
     });
   }
   refresh();
