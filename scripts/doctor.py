@@ -14,6 +14,30 @@ ROOT = Path(__file__).resolve().parents[1]
 REQUIRED = ('SKILL.md', 'schema/audit-contract.json', 'schema/taxonomy.json',
             'scripts/render_dashboard.py', 'scripts/validate_audit.py',
             'scripts/verify_fixes.py', '.claude-plugin/plugin.json')
+TOOL_PACKAGES = ('playwright', '@playwright/test', '@axe-core/playwright', 'axe-core')
+
+
+def reusable_tools(roots: list[Path]) -> list[dict]:
+    """Inspect only declared package metadata; never import or launch a package."""
+    rows = []
+    for root in roots:
+        root = root.expanduser().resolve()
+        modules = root if root.name == 'node_modules' else root / 'node_modules'
+        for package in TOOL_PACKAGES:
+            metadata = modules / package / 'package.json'
+            row = dict(package=package, metadata_path=str(metadata), status='not_found',
+                       version=None, execution='not_run')
+            try:
+                data = json.loads(metadata.read_text(encoding='utf-8'))
+                if not isinstance(data, dict) or data.get('name') != package or not isinstance(data.get('version'), str) or not data['version'].strip():
+                    raise ValueError('invalid package metadata')
+                row.update(status='metadata_found', version=data['version'])
+            except FileNotFoundError:
+                pass
+            except (OSError, ValueError, UnicodeError):
+                row['status'] = 'unreadable_or_invalid'
+            rows.append(row)
+    return rows
 
 
 def git_read(root: Path, *args: str) -> str | None:
@@ -25,7 +49,7 @@ def git_read(root: Path, *args: str) -> str | None:
         return None
 
 
-def diagnose(root: Path = ROOT, output_dir: Path | None = None) -> dict:
+def diagnose(root: Path = ROOT, output_dir: Path | None = None, tool_roots: list[Path] | None = None) -> dict:
     checks = []
     def check(name, state, detail, remedy=''):
         checks.append(dict(name=name, status=state, detail=detail, remedy=remedy))
@@ -74,7 +98,9 @@ def diagnose(root: Path = ROOT, output_dir: Path | None = None) -> dict:
                 checkout_commit=git_read(root, 'rev-parse', 'HEAD'),
                 checkout_dirty=None if (status := git_read(root, 'status', '--porcelain')) is None else bool(status),
                 status='blocked' if any(c['status']=='blocked' for c in checks) else 'installation_checked',
-                checks=checks, limitations=['File presence is not package integrity or a passing test suite.',
+                checks=checks, reusable_tooling=reusable_tools(tool_roots or []),
+                limitations=['File presence is not package integrity or a passing test suite.',
+                                           'Optional tool roots are metadata-only; package loading and browser launch were not tested.',
                                            'No credentials, host configuration, or browser storage inspected.',
                                            'No host tools were invoked; browser access and audit quality remain unverified.'])
 
@@ -83,8 +109,10 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--json', action='store_true')
     parser.add_argument('--output-dir', type=Path, help='Inspect destination accessibility without creating it.')
+    parser.add_argument('--tool-root', type=Path, action='append', default=[],
+                        help='Inspect browser-tool metadata in this project or node_modules directory; repeatable, no execution or recursive search.')
     args = parser.parse_args()
-    result = diagnose(output_dir=args.output_dir)
+    result = diagnose(output_dir=args.output_dir, tool_roots=args.tool_root)
     if args.json:
         print(json.dumps(result, indent=2))
     else:
@@ -93,6 +121,8 @@ def main() -> int:
             print(f"[{row['status']}] {row['name']}: {row['detail']}")
             if row['remedy']:
                 print('  ' + row['remedy'])
+        for row in result['reusable_tooling']:
+            print(f"[{row['status']}] {row['package']}: {row['metadata_path']} (version: {row['version'] or 'unknown'}; execution: not run)")
     return int(result['status']=='blocked')
 
 

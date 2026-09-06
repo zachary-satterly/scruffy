@@ -1,5 +1,32 @@
 # Collect rendered evidence
 
+## Reuse available tools
+
+Inspect host tools first. If the user supplies project or dependency directories,
+`python3 scripts/doctor.py --tool-root /path/to/project --json` checks only the
+declared roots for Playwright and axe package metadata. The flag is repeatable and
+also accepts a `node_modules` directory. It performs no import, install, browser
+launch, credential lookup or recursive machine search. A found version is not an
+executed capability. Missing browser binaries, package entrypoints and runtime
+incompatibility must still be checked by an actual authorized probe.
+
+Where standalone browser testing is allowed, reuse those dependencies in a separate
+test script and temporary browser context. Keep cache, output and synthetic data in
+the audit workspace; do not import another project's test configuration merely to
+borrow its dependencies, because configuration can execute setup or delete data.
+Keep the same target/tool boundary between compared conditions. Record package and
+browser versions, the actual operation, and any unavailable checks. A successful
+browser launch does not prove axe injection, accessibility-tree access, screenshots
+or performance observers; verify each operation that the audit needs separately.
+
+Use the existing capability keys and typed evidence receipts. Standalone traces,
+navigation/paint samples and supported performance observers supplement host tools;
+they do not establish field Core Web Vitals or human assistive-technology acceptance.
+An unavailable branded connector is a missing route, not proof that equivalent
+authorized instrumentation is impossible.
+
+## Host collector
+
 Supported path: an agent with a live browser, read-only page evaluation, and an
 artifact writer. Open the authorized target using that host's browser tool.
 Evaluate the `collectBrowserObservation` function from

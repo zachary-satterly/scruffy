@@ -5,10 +5,34 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from doctor import diagnose, REQUIRED
+from doctor import diagnose, reusable_tools, REQUIRED
 
 
 class DoctorTests(unittest.TestCase):
+    def test_declared_tools_are_metadata_only_and_never_executed(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root=Path(raw); package=root/'node_modules/playwright';package.mkdir(parents=True)
+            (package/'package.json').write_text(json.dumps({'name':'playwright','version':'1.2.3','main':'index.js'}))
+            (package/'index.js').write_text('throw new Error("must not execute")')
+            before=sorted(str(p.relative_to(root)) for p in root.rglob('*'))
+            rows=reusable_tools([root])
+            self.assertEqual(rows[0]['status'],'metadata_found')
+            self.assertEqual(rows[0]['execution'],'not_run')
+            self.assertEqual(rows[0]['version'],'1.2.3')
+            self.assertEqual(rows[1]['status'],'not_found')
+            self.assertEqual(rows,reusable_tools([root/'node_modules']))
+            self.assertEqual(before,sorted(str(p.relative_to(root)) for p in root.rglob('*')))
+
+    def test_bad_tool_metadata_and_undeclared_roots_are_not_capabilities(self):
+        with tempfile.TemporaryDirectory() as raw:
+            root=Path(raw); package=root/'node_modules/axe-core';package.mkdir(parents=True)
+            for value in ['[]', '{broken', '{"name":"other","version":"1"}']:
+                (package/'package.json').write_text(value)
+                self.assertEqual(reusable_tools([root])[-1]['status'],'unreadable_or_invalid')
+            self.assertEqual(reusable_tools([]),[])
+            self.assertTrue(all(r['status']=='not_found' for r in reusable_tools([root/'absent'])))
+            self.assertFalse((root/'absent').exists())
+
     def fixture(self, root):
         for name in REQUIRED:
             p=root/name;p.parent.mkdir(parents=True,exist_ok=True)

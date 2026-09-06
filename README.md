@@ -71,6 +71,13 @@ and reports what remains unverified. It does not launch a browser or inspect
 credentials. Use `--json` for a machine-readable result and `--output-dir <path>`
 to inspect an output destination without creating it.
 
+Existing browser tooling can be reused without installing another stack. Pass a
+known project or `node_modules` directory to `python3 scripts/doctor.py --tool-root
+/path/to/project --json` (repeat the flag for more roots). This reads package
+metadata only; an actual browser/tool probe is still required. The
+[state-integrity module](references/state-integrity.md) adds paired checks for
+submitted drafts, pending work, eligibility and missing-data claims.
+
 For live rendered evidence, the optional [browser collector](references/browser-observation.md)
 runs through your agent’s existing page-evaluation capability. It records visible
 controls, text styles, geometry and local timing samples without reading form values

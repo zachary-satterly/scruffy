@@ -8,7 +8,7 @@
 
 **Currently distilled:** Kole Jain (§1–20) · Steven Haney/YC Design Review (reconciled into the runtime references) · Sergei Chyrkov (§23) · DesignCourse (§24) · UI Collective (§25) · NNgroup (§26) · Deque Systems (§27) · Eleken (§28) · Kevin Powell (§29) · Tim Gabe (§30) · Baymard Institute (§31) · selected YC Design Review (§32) · Laws of UX reconciliation (§34). The researched 2026-08-08 queue, exact starter videos, scope limits, and exclusions live in `SOURCES.md`.
 
-**Source-admission boundary:** a vetted or queued channel changes no detector rule by itself. Only transcript-distilled, timestamp-cited observations enter a numbered section. Taste-led redesign content may support visual hypotheses, but it cannot establish product, interaction, accessibility, or severity claims without research-backed or live-field corroboration.
+**Source-admission boundary:** a vetted or queued channel changes no detector rule by itself. Creator observations require transcript distillation and timestamps. Standards and field-derived extensions identify their own primary sources, admission basis and confidence; they are not mislabeled as creator research. Taste-led redesign content may support visual hypotheses, but it cannot establish product, interaction, accessibility, or severity claims without research-backed or live-field corroboration.
 
 ## 1. Data drives the form (dashboards, tables, data UI)
 
@@ -401,3 +401,40 @@ Grade a landing page by level, then prescribe the next level's fixes [eMMiLeo_UG
 - **Peak-end rule — flow-judgment weighting.** Users judge a flow by its worst moment and its final step, so audit both explicitly: the end state of every core flow (confirmation, recovery, next action) and the single worst interaction, with an equivalent defect at the last step outranking one mid-flow. Guard: this weights attention and severity, it exempts nothing — mid-flow findings keep their evidence-based severity. [LawsUX]
 
 **Not admitted, recorded so they are not re-litigated:** *Postel's law* (contested network-protocol robustness doctrine; no interface predicate), *Parkinson's law* (organizational time behavior; nothing observable in a shipped surface), *Occam's razor* and the *Pareto principle* (reasoning heuristics for the auditor, unfalsifiable as per-finding rules), *Tesler's law* (real conservation-of-complexity vocabulary for design tradeoffs — names a constraint, not a defect), *serial-position effect* (subsumed by §13 ordering and the peak-end weighting above), *Zeigarnik* and *goal-gradient* effects (real memory and motivation effects whose interface applications — streaks, progress bait, incomplete-task nagging — are exactly the engagement mechanics that must pass §20/§30's user-value and harm contract rather than enter as "show progress" prescriptions), and *Prägnanz*, *similarity*, and *closure* as standalone rules (their operational content already lives in the grouping and consistency rules of §4, §11, §13, and the bullets above). *Fitts's law*, the *law of proximity*, and the *aesthetic-usability effect* were already operational (§15, §11, §19); the `[LawsUX]` source row now points here instead of overclaiming.
+
+
+## 35. State claims need an observable basis — operational extension
+
+**Admission:** repeated synthetic component and dashboard evaluations motivated an
+expanded procedure, corroborated where applicable by primary ARIA/WCAG guidance
+and framework state documentation. **Confidence: high** for the cited semantics;
+**moderate** for the field-derived review procedure; **unknown** for comparative
+or human-usability improvement. This section extends §3, §21 and §32 rather than
+replacing them. It contributes no authorship signal or new finding category.
+
+- Keep the running submission distinct from editable state. Compare the values
+  shown after an edit with the snapshot actually submitted. A framework's snapshot
+  mechanism explains how divergence can happen; it does not make every editable
+  pending form defective. Explicit next-run drafts and visible immutable job inputs
+  are legitimate counterexamples. [REACT-SNAPSHOT][FIELD-STATE-PROBES]
+- A pending action needs observable acknowledgement appropriate to the task. Trace
+  stage and percentage claims to actual events or a clearly identified estimate;
+  time passing alone cannot establish saving or completion. Unknown progress may
+  remain indeterminate, without a current ARIA numeric value. [ARIA-PROGRESS][FIELD-STATE-PROBES]
+- Preserve unknown, observed empty and partially observed populations as different
+  facts. A zero, timestamp or median needs a defined input population and missing-
+  data policy. A partial statistic is legitimate when its scope is explicit; do
+  not require a particular visualization. [FIELD-STATE-PROBES]
+- Trace eligibility through the supplied producer and consumer before judging a
+  correction dead end. Distinguish locally resolvable omissions from independent
+  upstream restrictions. Test assertions do not overrule the user-facing contract;
+  a stale test can be wrong. [FIELD-STATE-PROBES]
+- Check whether an asynchronous update qualifies as a status message and whether
+  it is exposed appropriately. Do not prescribe alerts for every change or claim
+  screen-reader acceptance from static attributes. [WAI-STATUS]
+
+**Operational route:** `references/state-integrity.md` gives paired failure and
+healthy-state probes. Runtime routing lives in root `SKILL.md`; evidence stays in
+the existing task ledger and typed receipts. Additional capabilities and principles
+can enter through the same source → procedure → falsification → forward-check
+route. A missing tool is a discovery/probe question, not a permanent product limit.
