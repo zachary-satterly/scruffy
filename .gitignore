@@ -17,3 +17,7 @@ CLAUDE.local.md
 # Private review-routing holdouts and local run evidence never ship.
 /evals/review-routing/holdouts/
 /evals/review-routing/runs/
+
+# One-off audit run outputs and dated editorial review notes.
+/evals/web-fixtures/runs/
+/evals/sentence-slop/readme-dogfood-*.md

@@ -364,17 +364,11 @@ not installed capabilities or evidence of competitive superiority. Evaluations
 must distinguish workflow checks from actual discovery and repair outcomes; a
 healthy control may correctly produce no findings.
 
-## Evaluation and user research
+## Evaluation
 
-The [product brief](references/product-brief.md) defines the initial user and task.
 The [comparison coordinator](references/comparison-study.md) prepares frozen trial
 packets and summarizes externally supplied, reviewed results; it does not run models
 or certify independence. Incomplete studies produce no aggregate comparison.
-
-The [user-study kit](references/user-study-kit.md) provides recruitment drafts,
-neutral session tasks, and observation fields. The [public-proof kit](references/public-proof-kit.md)
-provides case-study, release, and portfolio templates. These are research tools and
-preparation materials, not evidence of adoption or competitive superiority.
 
 ## Boundaries
 
@@ -382,7 +376,7 @@ Scruffy is framework, agent, browser, and operating-system agnostic. It issues n
 
 ## Credits
 
-The corpus distills and attributes work from Kole Jain, Sergei Chyrkov, DesignCourse, UI Collective, Nielsen Norman Group, Deque Systems, Eleken, Kevin Powell, Tim Gabe, Baymard Institute, Y Combinator Design Review, Steven Haney, W3C, web.dev/Chrome, MDN, Refactoring UI, Practical Typography, Edward Tufte, and Jon Yablonski's Laws of UX. Exact provenance is in `principles/SOURCES.md` and `principles/SOURCE_LEDGER.md`. No source text is reproduced.
+The corpus distills and attributes work from Sergei Chyrkov, DesignCourse, UI Collective, Nielsen Norman Group, Deque Systems, Eleken, Kevin Powell, Tim Gabe, Baymard Institute, Y Combinator Design Review, W3C, web.dev/Chrome, MDN, Refactoring UI, Practical Typography, Edward Tufte, and Jon Yablonski's Laws of UX. Exact provenance is in `principles/SOURCES.md` and `principles/SOURCE_LEDGER.md`. Unavailable founding-source attributions are explicitly retired in the ledger. No source text is reproduced.
 
 ## License
 

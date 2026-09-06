@@ -4,6 +4,9 @@ All notable changes to the public Scruffy skill, formerly Anti-Slop, are documen
 
 ## Unreleased
 
+- Removed dated audit outputs, editorial review notes, and job-specific study
+  and portfolio planning documents. Reusable evaluators and fixtures remain.
+
 - Made horizontally overflowing dashboard tables keyboard-focusable, with
   accessible region names and readable column widths. Tables that fit do not add
   a tab stop.
@@ -140,8 +143,8 @@ All notable changes to the public Scruffy skill, formerly Anti-Slop, are documen
   (`validate_readme_dogfood` in `validate_skill.py` and the matching assertion
   in `test_product_surfaces.py`) and the "AI-slop reviewed" badge. A document
   certifying itself with the tool it documents is a claim, not evidence, and
-  the gate made every README edit a two-file ritual. The receipts under
-  `evals/sentence-slop/readme-dogfood-*.md` stay as history.
+  the gate made every README edit a two-file ritual. The dated review notes
+  remain recoverable in Git history.
 
 ## 3.0.2 — 2026-09-02
 
