@@ -18,6 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from report_contract import (
+    checks_not_run,
     evidence_by_id,
     humanize_text,
     item_label_map,
@@ -121,7 +122,7 @@ def render(registry: dict[str, Any], context: dict[str, Any], decisions: dict[st
     active_enh = [i for i in items if i.get("kind") == "enhancement" and i.get("status") in ACTIVE]
     cleared = [i for i in items if i.get("status") == "cleared"]
     fixed = [i for i in items if i.get("status") == "fixed"]
-    not_run = [str(v) for v in (context.get("checks_not_run") or [])]
+    not_run = checks_not_run(context)
     outcome = context.get("outcome") or {}
     target = str(registry.get("target") or context.get("title") or "the target")
     revision = str(registry.get("revision_id") or "")
@@ -178,7 +179,7 @@ def render(registry: dict[str, Any], context: dict[str, Any], decisions: dict[st
         more = f" and {len(not_run) - 2} more" if len(not_run) > 2 else ""
         lines.append("; ".join(shown) + more + ".")
     else:
-        lines.append("Every planned check ran.")
+        lines.append("No checks were listed as untested." if "checks_not_run" in context else "Testing coverage was not supplied.")
     lines.append("")
     lines.append("_Full findings, evidence, and history are in the report and dashboard._")
     return "\n".join(lines) + "\n"

@@ -68,6 +68,29 @@ def main() -> int:
             raise SystemExit("FAIL: brief must list at most three items to decide")
         run("scripts/render_brief.py", str(FIXTURE / "revision.json"), "--context", str(context), "--max-words", "20", succeeds=False, contains="budget")
 
+        # Canonical structured omissions must read like prose; legacy strings survive.
+        structured_context = json.loads(context.read_text(encoding="utf-8"))
+        structured_context["checks_not_run"] = [
+            {"check": "Keyboard review", "reason": "No assistive technology available.", "impact": "Unknown."},
+            "Literal { braces } check was not run.",
+        ]
+        structured_path = tmp / "structured-context.json"
+        structured_path.write_text(json.dumps(structured_context), encoding="utf-8")
+        run("scripts/render_brief.py", str(FIXTURE / "revision.json"), "--context", str(structured_path), "--output", str(brief), contains="PASS: brief rendered")
+        text = brief.read_text(encoding="utf-8")
+        if "Keyboard review — No assistive technology available" not in text or "{'check':" in text:
+            raise SystemExit("FAIL: structured unperformed checks leak raw data instead of readable limitations")
+        if "Literal { braces } check was not run" not in text:
+            raise SystemExit("FAIL: legacy unperformed-check prose changed")
+        run("scripts/render_brief.py", str(FIXTURE / "revision.json"), "--output", str(brief), contains="PASS: brief rendered")
+        if "Testing coverage was not supplied." not in brief.read_text(encoding="utf-8"):
+            raise SystemExit("FAIL: absent context must not imply that planned checks ran")
+        structured_context["checks_not_run"] = []
+        structured_path.write_text(json.dumps(structured_context), encoding="utf-8")
+        run("scripts/render_brief.py", str(FIXTURE / "revision.json"), "--context", str(structured_path), "--output", str(brief), contains="PASS: brief rendered")
+        if "No checks were listed as untested." not in brief.read_text(encoding="utf-8"):
+            raise SystemExit("FAIL: empty limitations must describe the record, not assert execution")
+
         # 2. Fix packets validate, and a malformed one fails closed.
         good = copy.deepcopy(registry)
         for item in good["items"]:
