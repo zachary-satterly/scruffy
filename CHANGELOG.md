@@ -4,6 +4,13 @@ All notable changes to the public Scruffy skill, formerly Anti-Slop, are documen
 
 ## Unreleased
 
+- Adopted fluid-interface and human-control procedures: interruption, spatial
+  continuity, reduced-motion operation, partial correction and dismissal, with
+  explicit healthy counterexamples. Added primary-source provenance in §36,
+  progressive runtime routing, contextual working alternatives and permanent
+  regression guidance. These extend the method; they do not ship a browser runner
+  or establish competitive efficacy.
+
 - Closed the escaping holes 4.0.0 left in the repair dashboard. Bounded command
   execution and confined raster evidence covered the file-read and command paths;
   the rendered HTML still trusted three fields it should not have.

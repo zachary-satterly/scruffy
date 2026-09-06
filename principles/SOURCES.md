@@ -6,6 +6,9 @@ Every rule in `PRINCIPLES.md` traces to a row here. Principles are distilled and
 
 | Source | Type | Cited as | Coverage | Status |
 |---|---|---|---|---|
+| [Apple - Designing Fluid Interfaces, WWDC18 session 803](https://developer.apple.com/videos/play/wwdc2018/803/) | official talk transcript, targeted primary source | `[APPLE-WWDC-FLUID]` | response, interruption and spatial continuity; §36 | **Reconciled; web transfer has counterexamples, no efficacy claim** |
+| [Microsoft HAX - Support efficient correction](https://www.microsoft.com/en-us/haxtoolkit/guideline/support-efficient-correction/) | primary design guidance | `[HAX-CORRECTION]` | partial output correction and recovery; §36 | **Reconciled; task-specific procedure** |
+| [Microsoft HAX - Support efficient dismissal](https://www.microsoft.com/en-us/haxtoolkit/guideline/support-efficient-dismissal/) | primary design guidance | `[HAX-DISMISSAL]` | rejection of unwanted assistance; §36 | **Reconciled; no universal inline-edit requirement** |
 | [WAI-ARIA 1.2 progressbar](https://www.w3.org/TR/wai-aria-1.2/#progressbar) | primary standard | `[ARIA-PROGRESS]` | unknown versus determinate progress, §35 | **Verified; semantic scope only** |
 | [WCAG 2.2 Understanding Status Messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) | official criterion guidance | `[WAI-STATUS]` | status-message boundary and context-change guards, §35 | **Verified; no conformance claim** |
 | [React State as a Snapshot](https://react.dev/learn/state-as-a-snapshot) | framework documentation | `[REACT-SNAPSHOT]` | submitted versus later render state mechanism, §35 | **Verified; not a universal defect rule** |

@@ -438,3 +438,34 @@ healthy-state probes. Runtime routing lives in root `SKILL.md`; evidence stays i
 the existing task ledger and typed receipts. Additional capabilities and principles
 can enter through the same source → procedure → falsification → forward-check
 route. A missing tool is a discovery/probe question, not a permanent product limit.
+
+
+## 36. Fluid interfaces preserve human control
+
+**Admission:** targeted primary-source reconciliation of Apple's official WWDC18
+transcript and Microsoft's HAX correction/dismissal guidance, extending §3, §16,
+§21, §32 and §35. This is not a new creator-channel sweep. **Confidence: high**
+for the source content; **moderate** for transfer to web review procedures;
+**unknown** for detection accuracy or human benefit. No source prose is reproduced.
+
+- Distinguish input acknowledgement from task completion. Observe whether an
+  interaction responds while work continues; neither a fabricated percentage nor
+  a universal latency cutoff is a valid remedy. [APPLE-WWDC-FLUID][ARIA-PROGRESS]
+- Test a change of intent during a transition. Reversal, dismissal and another
+  selection should leave the interface in a coherent state with usable focus.
+  A legitimate protected commit phase need not be cancellable. [APPLE-WWDC-FLUID]
+- Track the object's place through a transition. Spatial continuity can explain
+  where content went; a deliberate change of destination may justify asymmetry.
+  No animation, native gesture or spring constant is mandatory. [APPLE-WWDC-FLUID]
+- In AI-assisted tasks, test correction of a partial mistake and dismissal of
+  unwanted assistance while preserving unrelated accepted work. Immutable records
+  may use amendments; irreversible actions need honest recovery, not fake undo.
+  Dismissing a view does not establish cancellation of remote work. [HAX-CORRECTION][HAX-DISMISSAL]
+- Preserve task function with reduced motion. Test rapid inputs and focus during
+  transitions; never infer smoothness from CSS or screenshots alone. Honor the
+  project's stricter motion policy. [WCAG22][APPLE-WWDC-FLUID]
+
+**Operational route:** `references/fluid-interfaces.md` supplies probes and healthy
+counterexamples, contextual design exploration and regression-preservation rules.
+It is progressively loaded from root `SKILL.md`. The companion public scenarios
+in `evals/fluid-interfaces/` test reasoning boundaries, not operated UI efficacy.

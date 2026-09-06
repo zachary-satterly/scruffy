@@ -48,3 +48,18 @@ Overlay health check, disclosed when loaded: an overlay curated **by** the user 
 ## Degradation ladder
 
 Full grounding (connector + overlay) → overlay only → connector only → corpus only. Every rung is a valid run; each rung down is disclosed in one line. Never fabricate a reference, never cite an unpulled screen, and never let grounding absence downgrade finding confidence that operation already established.
+
+
+## Product context and working alternatives
+
+Keep supplied product facts separate from visual choices and assumptions. Read
+existing product/design records before choosing a style, preserve accepted local
+exceptions, and retrieve only guidance relevant to the surface and task. Context
+missing from the supplied project stays unknown; do not generate an authoritative
+persona or overwrite a design system merely to match a reference.
+
+When a consequential interaction remains uncertain after direction selection,
+use the working-alternative procedure in [fluid-interfaces.md](fluid-interfaces.md).
+Compare realistic task behavior and record the user's choice. A preferred variant
+is design feedback, not evidence of measured usability or authority for an
+unrelated repair.
