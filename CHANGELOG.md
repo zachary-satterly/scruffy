@@ -4,6 +4,11 @@ All notable changes to the public Scruffy skill, formerly Anti-Slop, are documen
 
 ## Unreleased
 
+- Added an evidence-bound proposal compiler for text-field persistence and save
+  recovery checks. Plans include initial-control preflight; optional basis binding
+  preserves the inspected expectation alongside execution receipts. Unresolved
+  expectations, stale evidence and ambiguous controls cannot produce a clean pass.
+
 - Removed dated audit outputs, editorial review notes, and job-specific study
   and portfolio planning documents. Reusable evaluators and fixtures remain.
 

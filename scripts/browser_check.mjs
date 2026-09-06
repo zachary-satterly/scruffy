@@ -14,11 +14,12 @@ function keys(value,allowed) {
   if (!value || typeof value!=='object' || Array.isArray(value) || Object.keys(value).some(k=>!allowed.includes(k))) throw Error('Unsupported fields');
 }
 export function validatePlan(p) {
-  keys(p,['version','name','viewport','reducedMotion','fragment','steps']);
+  keys(p,['version','name','viewport','reducedMotion','fragment','preflight','steps']);
   if(p.version!==1 || !string(p.name) || !Array.isArray(p.steps) || !bounded(p.steps.length,1,100)) throw Error('Invalid plan');
   keys(p.viewport,['width','height']);
   if(!bounded(p.viewport.width,240,2560)||!bounded(p.viewport.height,240,2560)||!['reduce','no-preference'].includes(p.reducedMotion)) throw Error('Invalid browser profile');
   if(p.fragment!==undefined && (!string(p.fragment)||!p.fragment.startsWith('#')))throw Error('Invalid fragment');
+  if(p.preflight!==undefined && (!Array.isArray(p.preflight)||!bounded(p.preflight.length,1,30)||p.preflight.some(x=>!string(x))||new Set(p.preflight).size!==p.preflight.length))throw Error('Invalid initial control preflight');
   let assertions=0;
   for(const s of p.steps) {
     keys(s,['action','selector','value','check','attribute','ms','position']);
@@ -46,7 +47,7 @@ function parse(argv) {
   for(let i=0;i<argv.length;i++) {
     const a=argv[i];
     if(a==='--execute') {if(out.execute)throw Error('Duplicate execute');out.execute=true;continue;}
-    if(!['--plan','--tool-root','--output','--url','--target-file','--revision','--channel'].includes(a)||!argv[i+1]||argv[i+1].startsWith('--')||out[a.slice(2)]!==undefined) throw Error('Invalid arguments');
+    if(!['--plan','--tool-root','--output','--url','--target-file','--revision','--channel','--basis'].includes(a)||!argv[i+1]||argv[i+1].startsWith('--')||out[a.slice(2)]!==undefined) throw Error('Invalid arguments');
     out[a.slice(2)]=argv[++i];
   }
   if(!out.plan || Boolean(out.url)===Boolean(out['target-file']))throw Error('Supply --plan and exactly one of --url or --target-file');
@@ -59,6 +60,12 @@ export async function run(argv) {
   const args=parse(argv);
   const bytes=fs.readFileSync(args.plan);if(bytes.length>256*1024)throw Error('Plan too large');
   const plan=validatePlan(JSON.parse(bytes));
+  let basisBytes;
+  if(args.basis){
+    basisBytes=fs.readFileSync(args.basis);if(basisBytes.length>256*1024)throw Error('Basis too large');
+    const basis=JSON.parse(basisBytes);
+    if(basis.version!==1||basis.status!=='compiled_not_executed'||basis.plan_sha256!==hash(bytes))throw Error('Basis does not match this plan');
+  }
   let targetBytes;
   if(args['target-file']) {targetBytes=fs.readFileSync(args['target-file']);if(targetBytes.length>20*1024*1024)throw Error('Target too large');}
   if(!args.execute) {console.log(JSON.stringify({status:'not_run',plan_sha256:hash(bytes),reason:'Plan validated; execution requires --execute'}));return 2;}
@@ -68,6 +75,7 @@ export async function run(argv) {
   const receipt={version:1,tool:'scruffy/browser_check',status:'started',started_at:new Date().toISOString(),plan_sha256:hash(bytes),runner_sha256:hash(fs.readFileSync(fileURLToPath(import.meta.url))),target:targetBytes?{kind:'single_html',sha256:hash(targetBytes)}:{kind:'url',url:args.url,revision:args.revision,revision_provenance:'caller_supplied'},profile:{viewport:plan.viewport,reducedMotion:plan.reducedMotion,locale:'en-US',timezone:'UTC'},attempts:1,steps:[],artifacts:[],blocked_requests:0,checks_not_run:['Human usability','Screen-reader operation','Field performance','Automatic accessibility scan'],limits:{max_run_ms:120000,step_timeout_ms:5000,network:'HTTP requests restricted to target origin; not a network sandbox; service workers blocked; no existing browser profile'},node:process.version,platform:process.platform,arch:process.arch,channel:args.channel||'bundled-chromium'};
   const publish=()=>{fs.writeFileSync(path.join(output,'receipt.tmp'),JSON.stringify(receipt,null,2)+'\n');fs.renameSync(path.join(output,'receipt.tmp'),path.join(output,'receipt.json'));};
   fs.writeFileSync(path.join(output,'plan.json'),bytes);receipt.artifacts.push('plan.json');
+  if(basisBytes){fs.writeFileSync(path.join(output,'basis.json'),basisBytes);receipt.artifacts.push('basis.json');receipt.basis_sha256=hash(basisBytes);}
   publish();
   let browser,context,server,page,traceStarted=false;
   const timer=setTimeout(()=>{receipt.status='unknown';receipt.reason='Run deadline exceeded';publish();browser?.close().catch(()=>{});server?.close();setTimeout(()=>process.exit(2),1000).unref();},120000);
@@ -99,7 +107,13 @@ export async function run(argv) {
     const errors=[];page.on('pageerror',e=>{if(errors.length<20)errors.push({name:e.name});});
     await page.goto(url+(plan.fragment||''),{waitUntil:'load'});
     await page.screenshot({path:path.join(output,'before.png')});receipt.artifacts.push('before.png');
-    for(let i=0;i<plan.steps.length;i++) {
+    receipt.preflight=[];
+    for(const selector of plan.preflight||[]) {
+      const count=await page.locator(selector).count();
+      receipt.preflight.push({selector,count,result:count===1?'passed':'blocked'});publish();
+      if(count!==1){receipt.status='blocked';receipt.reason='Initial control missing or ambiguous; no plan actions executed';break;}
+    }
+    for(let i=0;i<plan.steps.length && receipt.status==='started';i++) {
       const s=plan.steps[i];const row={index:i,action:s.action,result:'started'};receipt.steps.push(row);publish();
       try {
         const loc=s.selector?page.locator(s.selector):null;

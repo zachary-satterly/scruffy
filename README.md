@@ -337,8 +337,11 @@ Read [`AGENTS.md`](AGENTS.md) before changing anything; it maps every canonical 
 The current toolkit includes static lead detection, audit scaffolding, evidence
 and decision validation, report rendering, approved-repair handoffs, executable
 acceptance checks, and repeat-audit outcomes. Browser operation and specialist
-analysis depend on the host's available tools. Scruffy does not currently ship
-an automatic Playwright, axe, Lighthouse, or security-scanner integration.
+analysis depend on the host's available tools. The optional Playwright runner
+executes supplied plans. The [proposal compiler](references/browser-proposals.md)
+compiles reviewer-grounded persistence and recovery scenarios; it does not discover
+controls or infer requirements automatically.
+Axe, Lighthouse and security scanners are not bundled integrations.
 
 Improvements follow a small implementation-and-review loop:
 
@@ -357,12 +360,10 @@ The implementer and reviewer may use different agents. Neither role can grant
 itself additional authority or treat its own completion message as verification.
 The maintainer contract in [`AGENTS.md`](AGENTS.md) defines the required gates.
 
-Planned improvements are automatic evidence collection, optional specialist-tool
-adapters, a lighter path for constrained repairs, and comparative evaluation of
-accuracy, false positives, regressions, and cost. These are development goals,
-not installed capabilities or evidence of competitive superiority. Evaluations
-must distinguish workflow checks from actual discovery and repair outcomes; a
-healthy control may correctly produce no findings.
+The [implementation plan](PLAN.md) focuses on translating applicable principles
+into application-specific executable checks, verifying repairs, and measuring the
+contribution against ordinary review. It replaces the previous broad roadmap;
+planned work is not an installed capability or a claim of superiority.
 
 ## Evaluation
 

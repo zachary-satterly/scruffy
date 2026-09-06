@@ -43,6 +43,10 @@ See [WAI-ARIA progressbar](https://www.w3.org/TR/wai-aria-1.2/#progressbar) and
 [React's state snapshot explanation](https://react.dev/learn/state-as-a-snapshot)
 explains one implementation mechanism; it is not a cross-framework defect rule.
 
+For editable text fields with save feedback, use the [proposal compiler](browser-proposals.md)
+to turn observed controls and source-backed expectations into persistence/recovery
+plans. Unsupported flows stay explicit; do not invent a save acknowledgment.
+
 ## Admission and verification
 
 The expanded probe matrix is a maintainer procedure informed by repeated isolated
