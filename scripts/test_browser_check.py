@@ -72,10 +72,15 @@ class BrowserCheck(unittest.TestCase):
         target=fixture.build(self.root/'fixture');self.target.write_text(target.read_text())
         common=['--execute','--tool-root',os.environ['SCRUFFY_BROWSER_TOOL_ROOT']]
         if os.environ.get('SCRUFFY_BROWSER_CHANNEL'):common+=['--channel',os.environ['SCRUFFY_BROWSER_CHANNEL']]
-        for name in ['dashboard-context','dashboard-feedback']:
+        for name in ['dashboard-context','dashboard-feedback','dashboard-table-keyboard']:
             plan=json.loads((ROOT/f'evals/browser-plans/{name}.json').read_text())
             r=self.run_plan(plan,*common,'--output',str(self.root/name))
             self.assertEqual(r.returncode,0,r.stdout+r.stderr)
+            if name=='dashboard-table-keyboard':
+                plan['viewport']['width']=1280
+                plan['steps']=[{'action':'expect','selector':'.table-wrap[tabindex="0"]','check':'count','value':0}]
+                r=self.run_plan(plan,*common,'--output',str(self.root/'table-desktop-guard'))
+                self.assertEqual(r.returncode,0,r.stdout+r.stderr)
 
     @unittest.skipUnless(os.environ.get('SCRUFFY_BROWSER_TOOL_ROOT'), 'Browser integration not run; set explicit tool root')
     def test_real_browser_pass_fail_reintroduction(self):

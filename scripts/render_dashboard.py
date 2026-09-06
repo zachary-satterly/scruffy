@@ -154,7 +154,7 @@ def humanized_list_html(
 def table_html(headers: list[str], rows: list[list[Any]], class_name: str = "") -> str:
     head = "".join(f"<th scope=\"col\">{esc(value)}</th>" for value in headers)
     body = "".join("<tr>" + "".join(f"<td>{esc(value)}</td>" for value in row) + "</tr>" for row in rows)
-    return f'<div class="table-wrap"><table class="{esc(class_name)}"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
+    return f'<div class="table-wrap" role="region" aria-label="{esc(", ".join(headers))}"><table class="{esc(class_name)}"><thead><tr>{head}</tr></thead><tbody>{body}</tbody></table></div>'
 
 
 def decision_control(item: dict[str, Any], decision: dict[str, Any] | None, label: str | None = None) -> str:
@@ -585,7 +585,7 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
     .table-wrap{{overflow:auto;border:1px solid var(--rule);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow)}}
     table{{width:100%;border-collapse:collapse;font:.86rem/1.5 Arial,sans-serif}}
     th{{color:var(--ink3);background:var(--lane);text-align:left;font:700 10.5px/1.4 Arial,sans-serif;letter-spacing:.1em;text-transform:uppercase}}
-    th,td{{padding:11px 13px;border-bottom:1px solid var(--rule);vertical-align:top}} td{{overflow-wrap:anywhere}} tr:last-child td{{border-bottom:0}}
+    th,td{{min-width:9rem;padding:11px 13px;border-bottom:1px solid var(--rule);vertical-align:top}} td{{overflow-wrap:anywhere}} tr:last-child td{{border-bottom:0}}
     .toolbar{{position:sticky;top:0;z-index:9;display:flex;flex-wrap:wrap;gap:9px;margin:20px 0;padding:12px 14px;background:rgba(255,255,255,.96);border:1px solid var(--rule);border-radius:var(--radius);box-shadow:var(--shadow)}}
     .toolbar button,.toolbar label{{min-height:44px;border:1px solid var(--rule);background:var(--lane);color:var(--ink);padding:9px 13px;cursor:pointer;font:700 .78rem/1 Arial,sans-serif;border-radius:var(--radius)}}
     .toolbar button.primary{{background:var(--brand);border-color:var(--brand);color:var(--action-on)}}
@@ -679,7 +679,7 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
       .item-id{{color:#c8102e}}
       .badge,.severity{{border:1.5px solid #141414;background:#fff!important;color:#141414!important;border-radius:0}}
       .severity.critical,.severity.high{{background:#c8102e!important;border-color:#c8102e;color:#fff!important}}
-      table,th,td{{color:#141414}} th{{background:#fff;border-bottom:1.5px solid #141414}}
+      table,th,td{{color:#141414;min-width:0}} th{{background:#fff;border-bottom:1.5px solid #141414}}
       figure{{box-shadow:none;border:1px solid #d9d9d2}} a{{color:#141414}}
     }}
   
@@ -878,6 +878,18 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
     }};
     window.addEventListener('hashchange',revealFragment);
     revealFragment();
+    const syncTableFocus=()=>document.querySelectorAll('.table-wrap').forEach(el=>{{
+      if(!el.closest('details:not([open])') && el.clientWidth && el.scrollWidth>el.clientWidth)el.setAttribute('tabindex','0');
+      else el.removeAttribute('tabindex');
+    }});
+    syncTableFocus();
+    document.addEventListener('toggle',syncTableFocus,true);
+    document.querySelectorAll('.table-wrap').forEach(el=>el.addEventListener('keydown',event=>{{
+      if(event.target!==el || !el.hasAttribute('tabindex') || !['ArrowLeft','ArrowRight'].includes(event.key))return;
+      event.preventDefault();el.scrollLeft+=event.key==='ArrowRight'?40:-40;
+    }}));
+    if(typeof ResizeObserver!=='undefined'){{const tableObserver=new ResizeObserver(syncTableFocus);document.querySelectorAll('.table-wrap').forEach(el=>tableObserver.observe(el));}}
+    else window.addEventListener('resize',syncTableFocus);
     filterItems('all');
     refreshReview();
     hydrate();

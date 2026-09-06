@@ -4,6 +4,16 @@ All notable changes to the public Scruffy skill, formerly Anti-Slop, are documen
 
 ## Unreleased
 
+- Made horizontally overflowing dashboard tables keyboard-focusable, with
+  accessible region names and readable column widths. Tables that fit do not add
+  a tab stop.
+
+- Retired 41 unavailable founding-source attributions while preserving recovery
+  history. Associated ideas remain unverified hypotheses. Active reuse of a
+  retired citation now fails source validation; retained citations remain checked.
+- Removed unsupported inspiration-source authority claims and clarified that
+  source-format groups are not an evidence ranking.
+
 - Added an optional Playwright plan runner with explicit tool reuse, immutable
   output directories, outcome assertions and hashed browser evidence. Browser
   regression plans cover evidence deep links and anchored feedback.

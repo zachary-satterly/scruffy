@@ -16,7 +16,7 @@ HARNESS = r'''
 const vm=require('node:vm');
 const fs=require('node:fs');
 const input=JSON.parse(fs.readFileSync(0,'utf8'));
-const elements=new Map(), windowEvents={};
+const elements=new Map(), windowEvents={}, documentEvents={};
 const details=[{open:false},{open:true}];
 let stored=input.stored===null?null:JSON.stringify(input.stored), copied='';
 const element=(id,dataset={})=>({id,dataset,textContent:'',value:'',hidden:false,disabled:false,handlers:{},attrs:{},classList:{toggle(){}},setAttribute(k,v){this.attrs[k]=v},addEventListener(type,fn){this.handlers[type]=fn}});
@@ -25,7 +25,7 @@ const controls=input.items.filter(item=>['finding','enhancement'].includes(item.
 const notes=controls.map(control=>element(control.id,{noteFor:control.id}));
 const filters=['all','open','needs-verification'].map(filter=>element(filter,{filter}));
 const context=vm.createContext({
-  document:{querySelectorAll:selector=>({'[data-item-id]':rows,'[data-decision-for]':controls,'[data-note-for]':notes,'[data-filter]':filters,'details':details}[selector]||[]),getElementById:id=>{
+  document:{addEventListener(type,fn){documentEvents[type]=fn},querySelectorAll:selector=>({'[data-item-id]':rows,'[data-decision-for]':controls,'[data-note-for]':notes,'[data-filter]':filters,'details':details}[selector]||[]),getElementById:id=>{
     if(!elements.has(id))elements.set(id,element(id));return elements.get(id);
   }},
   window:{addEventListener(type,fn){windowEvents[type]=fn}},

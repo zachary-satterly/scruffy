@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "name": "Overflowing tables expose keyboard access",
+  "viewport": {
+    "width": 320,
+    "height": 900
+  },
+  "reducedMotion": "reduce",
+  "steps": [
+    {
+      "action": "expect",
+      "selector": ".table-wrap[aria-label^=\"Journey,\"][tabindex=\"0\"]",
+      "check": "count",
+      "value": 1
+    },
+    {
+      "action": "press",
+      "selector": ".table-wrap[aria-label^=\"Journey,\"][tabindex=\"0\"]",
+      "value": "ArrowRight"
+    },
+    {
+      "action": "expect",
+      "selector": ".table-wrap[aria-label^=\"Journey,\"][tabindex=\"0\"]",
+      "check": "focused"
+    }
+  ],
+  "fragment": "#review-context"
+}

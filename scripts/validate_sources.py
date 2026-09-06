@@ -17,6 +17,7 @@ Failure states (exit 1):
                     This is the "archived but never leveraged" state -- the
                     whole reason this validator exists.
   UNTRACKED_LOCAL   A transcript exists on disk with no ledger row.
+  RETIRED_CITATION  A retired source is cited as active evidence.
   BAD_STATUS        Ledger row has a status outside the allowed set.
 
 Warning states (exit 0 unless --strict):
@@ -56,6 +57,7 @@ BASE = Path(__file__).resolve().parent.parent
 PRINCIPLES = BASE / "principles" / "PRINCIPLES.md"
 LEDGER = BASE / "principles" / "SOURCE_LEDGER.md"
 TRANSCRIPTS = BASE / "transcripts"
+INSPIRATIONS = BASE / "principles" / "INSPIRATIONS.md"
 
 # A YouTube id is exactly 11 chars of [A-Za-z0-9_-]. Several non-video citation
 # keys used in PRINCIPLES.md collide with that shape, so they are excluded by
@@ -82,7 +84,7 @@ VIDEO_ID = re.compile(r"[A-Za-z0-9_-]{11}")
 # citation - which is most of them. Matches validate_corpus.py's VIDEO_ID shape.
 CITATION = re.compile(r"\[([A-Za-z0-9_-]{11})(?=[\s\]])")
 SECTION = re.compile(r"^##\s+(\d+)\.\s+(.*?)\s*$")
-ALLOWED_STATUS = {"distilled", "ingested", "queued", "rejected"}
+ALLOWED_STATUS = {"distilled", "ingested", "queued", "rejected", "retired"}
 
 
 def parse_principles(path: Path) -> dict[str, dict]:
@@ -181,6 +183,7 @@ def main() -> int:
     args = ap.parse_args()
 
     cited = parse_principles(PRINCIPLES)
+    inspiration_citations = parse_principles(INSPIRATIONS) if INSPIRATIONS.exists() else {}
     ledger = parse_ledger(LEDGER)
     disk = local_transcripts(TRANSCRIPTS)
     vault = vault_transcripts(args.vault_dir.expanduser() if args.vault_dir else None)
@@ -216,6 +219,8 @@ def main() -> int:
             failures.append(("BAD_STATUS", vid, f"status {row['status']!r} not in {sorted(ALLOWED_STATUS)}"))
             continue
         n = cited.get(vid, {}).get("count", 0)
+        if row["status"] == "retired" and (n or vid in inspiration_citations):
+            failures.append(("RETIRED_CITATION", vid, "retired attribution cannot support active citations"))
         if row["status"] == "ingested" and n == 0:
             failures.append(("UNDISTILLED", vid,
                              "ingested but contributes zero PRINCIPLES citations "
@@ -240,6 +245,7 @@ def main() -> int:
         "mode": "corpus" if corpus_mode else "consumer",
         "cited_ids": len(cited),
         "ledger_rows": len(ledger),
+        "retired_ids": sorted(vid for vid, row in ledger.items() if row["status"] == "retired"),
         "local_transcripts": len(disk),
         "vault_transcripts": len(vault),
         "checks_skipped": skipped,

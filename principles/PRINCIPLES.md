@@ -1,201 +1,203 @@
 # PRINCIPLES — a curated list of AI design principles
 
-**The attributed research corpus for Scruffy.** Edit source-derived observations here. Reconcile operational changes into root `SKILL.md`, its routed references, canonical schemas and regression cases according to [AGENTS.md](../AGENTS.md). There is no compiled principles section in the skill; generated adapters and schema projections have their own canonical owners.
+**Design leads and attributed research for Scruffy.** Edit source-derived observations here. Reconcile operational changes into root `SKILL.md`, its routed references, canonical schemas and regression cases according to [AGENTS.md](../AGENTS.md). There is no compiled principles section in the skill; generated adapters and schema projections have their own canonical owners.
 
 **Operational guard:** these are attributed design leads, not universal prescriptions. Font families, color counts, duplicate icon labels and timing thresholds alone cannot establish a defect, accessibility failure or authorship. Preserve useful redundancy and product-specific conventions; require an observed consequence and the applicable criterion or measured task evidence before admitting a finding. Field observations are maintainer hypotheses with weaker provenance than independently supported research; they remain confirmation-required leads.
 
-**Citations:** `[video_id t]` = a YouTube video (`youtube.com/watch?v=<id>`) at that timestamp. §1–20 distill Kole Jain's channel (50 videos). §21–22 are field-derived axes validated for compilation on 2026-08-08. §23–27 distill the completed 18-video Priority 1 pilot; §28–32 record the 16-video targeted Priority 2 pilot. New creators enter via `scripts/intake.py`, get distilled into a new numbered section here, and inform the next reconciliation of the operational skill. Principles are distilled and attributed; no source text is reproduced.
+**Retired attribution:** `[retired attribution: video_id t]` preserves an old reference for recovery; it is not supporting evidence. The associated idea is an unverified hypothesis unless another independently verified source supports it. Do not cite the retired creator, timestamp, numerical threshold, or recommendation as authority, or use it alone to prescribe a repair. Establish the actual task consequence and applicable current criterion first. Restoring attribution requires retrieving the source and checking the particular claim and timestamp, not merely finding a matching filename.
 
-**Currently distilled:** Kole Jain (§1–20) · Steven Haney/YC Design Review (reconciled into the runtime references) · Sergei Chyrkov (§23) · DesignCourse (§24) · UI Collective (§25) · NNgroup (§26) · Deque Systems (§27) · Eleken (§28) · Kevin Powell (§29) · Tim Gabe (§30) · Baymard Institute (§31) · selected YC Design Review (§32) · Laws of UX reconciliation (§34). The researched 2026-08-08 queue, exact starter videos, scope limits, and exclusions live in `SOURCES.md`.
+**Citations:** `[video_id t]` = a YouTube video (`youtube.com/watch?v=<id>`) at that timestamp. The source attribution for §1–20 is retired: the underlying transcripts are unavailable and creator identities were not individually verified. §21–22 are field-derived axes validated for compilation on 2026-08-08. §23–27 distill the completed 18-video Priority 1 pilot; §28–32 record the 16-video targeted Priority 2 pilot. New creators enter via `scripts/intake.py`, get distilled into a new numbered section here, and inform the next reconciliation of the operational skill. Principles are distilled and attributed; no source text is reproduced.
+
+**Currently distilled with retained local video evidence:** Sergei Chyrkov (§23) · DesignCourse (§24) · UI Collective (§25) · NNgroup (§26) · Deque Systems (§27) · Eleken (§28) · Kevin Powell (§29) · Tim Gabe (§30) · Baymard Institute (§31) · selected YC Design Review (§32) · Laws of UX reconciliation (§34). The researched 2026-08-08 queue, exact starter videos, scope limits, and exclusions live in `SOURCES.md`.
 
 **Source-admission boundary:** a vetted or queued channel changes no detector rule by itself. Creator observations require transcript distillation and timestamps. Standards and field-derived extensions identify their own primary sources, admission basis and confidence; they are not mislabeled as creator research. Taste-led redesign content may support visual hypotheses, but it cannot establish product, interaction, accessibility, or severity claims without research-backed or live-field corroboration.
 
 ## 1. Data drives the form (dashboards, tables, data UI)
 
-- The UI shape should come from the data, not a generic layout. Enumerable values → chips; numbers → right-aligned so digits align by place value; long text truncated; inactive rows shaded. [Ksx9C2-3yMo 0:21]
-- Time-delineated data usually wants a timeline, not a time-sorted table; charts roll up any time-dimensioned data instantly. [Ksx9C2-3yMo 1:16]
-- Dashboard color comes from the data (urgent = red icon, avatars for who-did-what), never sprinkled decoration. [Ksx9C2-3yMo 1:46]
-- Main dashboard area reflects what matters most to the user (PM tool → project status up top; finance → investments). [B7k5rOgmOGY 2:20]
-- Top strip is for page-level actions/navigation. Homepage data stays minimal. [B7k5rOgmOGY 2:44]
-- Charts: no unlabeled "weird" charts; grid lines + axis numbers (always forgotten), summary, range selector; favicons/icons for identification. [B7k5rOgmOGY 3:37]
+- The UI shape should come from the data, not a generic layout. Enumerable values → chips; numbers → right-aligned so digits align by place value; long text truncated; inactive rows shaded. [retired attribution: Ksx9C2-3yMo 0:21]
+- Time-delineated data usually wants a timeline, not a time-sorted table; charts roll up any time-dimensioned data instantly. [retired attribution: Ksx9C2-3yMo 1:16]
+- Dashboard color comes from the data (urgent = red icon, avatars for who-did-what), never sprinkled decoration. [retired attribution: Ksx9C2-3yMo 1:46]
+- Main dashboard area reflects what matters most to the user (PM tool → project status up top; finance → investments). [retired attribution: B7k5rOgmOGY 2:20]
+- Top strip is for page-level actions/navigation. Homepage data stays minimal. [retired attribution: B7k5rOgmOGY 2:44]
+- Charts: no unlabeled "weird" charts; grid lines + axis numbers (always forgotten), summary, range selector; favicons/icons for identification. [retired attribution: B7k5rOgmOGY 3:37]
 
 ## 2. Progressive disclosure & the spectrum of explicitness
 
-- Hierarchy isn't only visual — it's what you show vs hide. Infrequent actions go in popovers/hover reveals, not permanent chrome. [Ksx9C2-3yMo 2:24]
-- Spectrum of explicitness: global always-visible button (high) → icon-on-hover (low). Place each action deliberately on that spectrum. [Ksx9C2-3yMo 3:26]
-- Onboarding = sequenced disclosure: one tooltip → next → checklist; never a six-bullet modal dumped at login. [Ksx9C2-3yMo 3:48]
-- Popover = simple + non-blocking; modal = complex but same-page context (blocking, pair with confirmation toast); new page = permanent/large context (needs back button/breadcrumb). [B7k5rOgmOGY 4:40]
+- Hierarchy isn't only visual — it's what you show vs hide. Infrequent actions go in popovers/hover reveals, not permanent chrome. [retired attribution: Ksx9C2-3yMo 2:24]
+- Spectrum of explicitness: global always-visible button (high) → icon-on-hover (low). Place each action deliberately on that spectrum. [retired attribution: Ksx9C2-3yMo 3:26]
+- Onboarding = sequenced disclosure: one tooltip → next → checklist; never a six-bullet modal dumped at login. [retired attribution: Ksx9C2-3yMo 3:48]
+- Popover = simple + non-blocking; modal = complex but same-page context (blocking, pair with confirmation toast); new page = permanent/large context (needs back button/breadcrumb). [retired attribution: B7k5rOgmOGY 4:40]
 
 ## 3. Invisible UI (the finished-product tell)
 
-- UI is as much what you can't see: hover copy chips, comment indicators, tooltips, empty/error/warning states, feature announcements. Beginner dashboards almost universally lack tooltips. [Ksx9C2-3yMo 4:59]
-- Every widget needs its full state set: default, hover, active/pressed, disabled (+ loading). Inputs: focus, error (border + message), warning. Every interaction gets a response. [EcbgbKtOELY 7:31]
-- Empty states are designed, not accidental. [B7k5rOgmOGY 3:18]
-- Optimistic UI for snappiness (act as if the server call will succeed). [B7k5rOgmOGY 7:45]
+- UI is as much what you can't see: hover copy chips, comment indicators, tooltips, empty/error/warning states, feature announcements. Beginner dashboards almost universally lack tooltips. [retired attribution: Ksx9C2-3yMo 4:59]
+- Every widget needs its full state set: default, hover, active/pressed, disabled (+ loading). Inputs: focus, error (border + message), warning. Every interaction gets a response. [retired attribution: EcbgbKtOELY 7:31]
+- Empty states are designed, not accidental. [retired attribution: B7k5rOgmOGY 3:18]
+- Optimistic UI for snappiness (act as if the server call will succeed). [retired attribution: B7k5rOgmOGY 7:45]
 
 ## 4. Visual hierarchy
 
-- Contrast (big vs small, colorful vs not) IS the hierarchy. Most important: top, large, bold; secondary info smaller/greyer below. Price-type key values: top, right-aligned, accent color. [EcbgbKtOELY 0:47]
-- Images/icons+lines communicate faster than words (from→to as icons + line). [EcbgbKtOELY 1:33]
-- Whitespace beats grids: 12-col/8pt are guidelines; grouping related elements is hierarchy too; 4-pt system works because everything halves cleanly. [EcbgbKtOELY 2:05]
+- Contrast (big vs small, colorful vs not) IS the hierarchy. Most important: top, large, bold; secondary info smaller/greyer below. Price-type key values: top, right-aligned, accent color. [retired attribution: EcbgbKtOELY 0:47]
+- Images/icons+lines communicate faster than words (from→to as icons + line). [retired attribution: EcbgbKtOELY 1:33]
+- Whitespace beats grids: 12-col/8pt are guidelines; grouping related elements is hierarchy too; 4-pt system works because everything halves cleanly. [retired attribution: EcbgbKtOELY 2:05]
 
 ## 5. Typography
 
-- One font, nearly always. Sans-serif, and stop spending time there. [EcbgbKtOELY 3:17]
-- Large text: letter-spacing −2…−3%, line-height 110–120% → instantly professional. [EcbgbKtOELY 3:45]
-- Landing pages ≤ ~6 font sizes (wide range OK); dashboards: rarely >24px, tight range, high density. [EcbgbKtOELY 4:05]
+- One font, nearly always. Sans-serif, and stop spending time there. [retired attribution: EcbgbKtOELY 3:17]
+- Large text: letter-spacing −2…−3%, line-height 110–120% → instantly professional. [retired attribution: EcbgbKtOELY 3:45]
+- Landing pages ≤ ~6 font sizes (wide range OK); dashboards: rarely >24px, tight range, high density. [retired attribution: EcbgbKtOELY 4:05]
 
 ## 6. Color
 
-- One primary (brand) color; lighten for backgrounds, darken for text; that's halfway to a color ramp. [EcbgbKtOELY 4:57]
-- Semantic colors carry meaning: blue trust, red danger, yellow warning, green success — destructive buttons are red even when purple is "on brand." [EOcY3hPMQkk 5:39]
-- Too many colors = competing accents + WCAG failures. Icons need no color (recognizable symbols; color = status only). [EOcY3hPMQkk 0:15]
-- Neutral balance: backgrounds stay in the background (neutral gray + light foreground; tint the gray with brand hue for warmth — Headspace). Sometimes the fix is a border, not another colored layer. [EOcY3hPMQkk 1:27]
-- Adapt brand colors when they fail: rotate on the wheel (analogous), take a complement, or darken to pass WCAG (Mailchimp, Airbnb do this). [EOcY3hPMQkk 2:36]
-- Grays over pure black/white, driven by hierarchy; reserve white for the most important actions (esp. dark mode). [EOcY3hPMQkk 4:06]
-- Dark mode ≠ inversion: lighter-than-background cards for depth (no shadows), brighter borders, light-gray text, desaturated accents/logos. [EOcY3hPMQkk 4:55, EcbgbKtOELY 5:48]
-- Element states by color: hover slightly lighter, pressed slightly darker, disabled desaturated; mobile uses press-darkening instead of hover. [EOcY3hPMQkk 6:14]
+- One primary (brand) color; lighten for backgrounds, darken for text; that's halfway to a color ramp. [retired attribution: EcbgbKtOELY 4:57]
+- Semantic colors carry meaning: blue trust, red danger, yellow warning, green success — destructive buttons are red even when purple is "on brand." [retired attribution: EOcY3hPMQkk 5:39]
+- Too many colors = competing accents + WCAG failures. Icons need no color (recognizable symbols; color = status only). [retired attribution: EOcY3hPMQkk 0:15]
+- Neutral balance: backgrounds stay in the background (neutral gray + light foreground; tint the gray with brand hue for warmth — Headspace). Sometimes the fix is a border, not another colored layer. [retired attribution: EOcY3hPMQkk 1:27]
+- Adapt brand colors when they fail: rotate on the wheel (analogous), take a complement, or darken to pass WCAG (Mailchimp, Airbnb do this). [retired attribution: EOcY3hPMQkk 2:36]
+- Grays over pure black/white, driven by hierarchy; reserve white for the most important actions (esp. dark mode). [retired attribution: EOcY3hPMQkk 4:06]
+- Dark mode ≠ inversion: lighter-than-background cards for depth (no shadows), brighter borders, light-gray text, desaturated accents/logos. [retired attribution: EOcY3hPMQkk 4:55, EcbgbKtOELY 5:48]
+- Element states by color: hover slightly lighter, pressed slightly darker, disabled desaturated; mobile uses press-darkening instead of hover. [retired attribution: EOcY3hPMQkk 6:14]
 
 ## 7. Details that scream "vibe-coded" (fast tells)
 
-- Emojis where icons belong (use Phosphor/Lucide). [PDcQJOPby1k 0:18]
-- AI-picked bright clashing colors; color via buttons/icons instead of charts. [PDcQJOPby1k 0:39]
-- Same KPIs repeated across pages; contextual data in the wrong nav section; gradient letter-avatars; busy cards (collapse to ⋯ menu, chips→icons). [PDcQJOPby1k 1:11]
-- Cards that do nothing; five pricing plans; plan name bigger than price; hidden discounts creating nonsense ordering. [PDcQJOPby1k 3:24]
-- Sparse flyouts where a modal fits; advanced options not collapsed. [PDcQJOPby1k 2:04]
-- Shadows you notice first = wrong (lower opacity, raise blur; popovers > cards in strength). [EcbgbKtOELY 6:21]
-- Oversized icons (match icon size to text line-height). Ghost buttons for nav; button padding: horizontal ≈ 2× vertical. [EcbgbKtOELY 6:54]
-- Overlays that ruin image and text: use gradient → readable background, optionally progressive blur. [EcbgbKtOELY 8:37]
+- Emojis where icons belong (use Phosphor/Lucide). [retired attribution: PDcQJOPby1k 0:18]
+- AI-picked bright clashing colors; color via buttons/icons instead of charts. [retired attribution: PDcQJOPby1k 0:39]
+- Same KPIs repeated across pages; contextual data in the wrong nav section; gradient letter-avatars; busy cards (collapse to ⋯ menu, chips→icons). [retired attribution: PDcQJOPby1k 1:11]
+- Cards that do nothing; five pricing plans; plan name bigger than price; hidden discounts creating nonsense ordering. [retired attribution: PDcQJOPby1k 3:24]
+- Sparse flyouts where a modal fits; advanced options not collapsed. [retired attribution: PDcQJOPby1k 2:04]
+- Shadows you notice first = wrong (lower opacity, raise blur; popovers > cards in strength). [retired attribution: EcbgbKtOELY 6:21]
+- Oversized icons (match icon size to text line-height). Ghost buttons for nav; button padding: horizontal ≈ 2× vertical. [retired attribution: EcbgbKtOELY 6:54]
+- Overlays that ruin image and text: use gradient → readable background, optionally progressive blur. [retired attribution: EcbgbKtOELY 8:37]
 
 ## 8. Landing pages — the four levels ladder
 
-Grade a landing page by level, then prescribe the next level's fixes [eMMiLeo_UGI]:
+Grade a landing page by level, then prescribe the next level's fixes [retired attribution: eMMiLeo_UGI]:
 
 - L1 (2/10, template): alternating text/image rows, stock images, flat nav, haphazard accent color, no animation, verbose vague copy.
 - L2 (6/10, identity): stacked hero, real product screenshot as the color source, white buttons, matched CTA labels (one mental model), menu hierarchy + balance, simple load animations, logical flow.
 - L3 (8/10, craft): curated/zoomed product visuals, vertical frame lines, bento grids, interactive multi-selects, brand elements (badges, logo walls, social proof), mega menu, smooth animations, near-seamless flow. Designer becomes product designer.
 - L4 (10/10, detail): visuals crafted not zoomed; copy shifts from *what it does* to *how it helps* ("analyze data quickly" → "turn data into decisions"); color threaded expertly; blur/motion polish; mega menu morphs instead of reopening; hover-revealed CTAs; content made for the space. No 3D/custom-illustration required.
-- Universal tells: sharp vs rounded corner mismatches; images carrying color the palette should carry; landing pages are presentation — graphics (even skewed product cards) beat lame icons; trust is subconscious. [PDcQJOPby1k 5:36]
+- Universal tells: sharp vs rounded corner mismatches; images carrying color the palette should carry; landing pages are presentation — graphics (even skewed product cards) beat lame icons; trust is subconscious. [retired attribution: PDcQJOPby1k 5:36]
 
 ## 9. Affordances & signifiers (vocabulary)
 
-- Containers signal relation/selection; gray = inactive; good UI explains itself without instructions (press states, active nav highlights, hover states, tooltips). [EcbgbKtOELY 0:00]
-- Micro-interactions confirm outcomes, not just states (copy button needs the "copied" chip). [EcbgbKtOELY 8:09]
-- Reconciled identity check: a wordmark, monogram, or product abbreviation must read as identity rather than an unlabeled control. A bordered shape, hover treatment, or control-sized box around unfamiliar initials borrows button affordance without promising an action; prefer the clear name or make the brand role unmistakable. [EcbgbKtOELY 0:00][Ksx9C2-3yMo 3:26][AH_ugxmLeUM 3:34]
-- Reconciled affordance-fidelity check: inspect the inverse of every control family. A non-interactive status, badge, wordmark, or panel that borrows a button's border, padding, size, casing, hover treatment, or corner language creates a false promise even when the real buttons are internally consistent. [EcbgbKtOELY 0:00][AH_ugxmLeUM 2:40–3:18]
+- Containers signal relation/selection; gray = inactive; good UI explains itself without instructions (press states, active nav highlights, hover states, tooltips). [retired attribution: EcbgbKtOELY 0:00]
+- Micro-interactions confirm outcomes, not just states (copy button needs the "copied" chip). [retired attribution: EcbgbKtOELY 8:09]
+- Reconciled identity check: a wordmark, monogram, or product abbreviation must read as identity rather than an unlabeled control. A bordered shape, hover treatment, or control-sized box around unfamiliar initials borrows button affordance without promising an action; prefer the clear name or make the brand role unmistakable. [retired attribution: EcbgbKtOELY 0:00][retired attribution: Ksx9C2-3yMo 3:26][retired attribution: AH_ugxmLeUM 3:34]
+- Reconciled affordance-fidelity check: inspect the inverse of every control family. A non-interactive status, badge, wordmark, or panel that borrows a button's border, padding, size, casing, hover treatment, or corner language creates a false promise even when the real buttons are internally consistent. [retired attribution: EcbgbKtOELY 0:00][retired attribution: AH_ugxmLeUM 2:40–3:18]
 
 ---
 
 ## 10. Typography — the numbers
 
-- Font count: 1 fine, 2 sweet spot (display+sans or sans+serif), 3 pushing it, 4 a defect. Display/handwritten fonts never at paragraph size ("a design sin"). [7sUUzOCv47U 3:07, 3:49]
-- Kern display type: −2…−4% letter-spacing above ~70–80px; auto-kerning breaks at scale. Letter-spacing scales inversely with size. [c1TvOcKdBVE 0:22][7sUUzOCv47U 2:03]
-- Type-scale ratio √1.62 ≈ 1.27 general purpose; cube root of 1.62 for dashboards/mobile (dense, closely spaced sizes). Golden ratio 1.62 only works for a single header/body pair. Prefer fluid clamp() type over breakpoints (viewport bounds 320–1920px). [7sUUzOCv47U 8:19–10:24]
-- Line height ~150% body, 110–120% headings; raise as text shrinks or lines lengthen. [7sUUzOCv47U 11:46][EcbgbKtOELY 3:45]
-- Weight and opacity are interchangeable hierarchy levers. Max two weights (≥1 step apart), max two text colors (100% + one at 40–70% opacity). Smallest text must NOT also be lowest contrast. You should be able to verbally rank every text element and see styling match the ranking. [7sUUzOCv47U 4:51–6:12][Lp6ey4AyDzA 0:40]
-- Hero copy: ~7-word headline / ~14-word subhead is a drafting heuristic, not an audit threshold; test literal comprehension for the defined audience. Don't let sizes across the page diverge into “two different websites” — unify unjustified outliers. [9WVt1CelBfg 1:02][RynySryqM_0 3:32–3:53][V3Omp1hm0Sg 4:25]
-- Giant display text as a design object: once, at most twice per page. [Lp6ey4AyDzA 4:51]
+- Font count: 1 fine, 2 sweet spot (display+sans or sans+serif), 3 pushing it, 4 a defect. Display/handwritten fonts never at paragraph size ("a design sin"). [retired attribution: 7sUUzOCv47U 3:07, 3:49]
+- Kern display type: −2…−4% letter-spacing above ~70–80px; auto-kerning breaks at scale. Letter-spacing scales inversely with size. [retired attribution: c1TvOcKdBVE 0:22][retired attribution: 7sUUzOCv47U 2:03]
+- Type-scale ratio √1.62 ≈ 1.27 general purpose; cube root of 1.62 for dashboards/mobile (dense, closely spaced sizes). Golden ratio 1.62 only works for a single header/body pair. Prefer fluid clamp() type over breakpoints (viewport bounds 320–1920px). [retired attribution: 7sUUzOCv47U 8:19–10:24]
+- Line height ~150% body, 110–120% headings; raise as text shrinks or lines lengthen. [retired attribution: 7sUUzOCv47U 11:46][retired attribution: EcbgbKtOELY 3:45]
+- Weight and opacity are interchangeable hierarchy levers. Max two weights (≥1 step apart), max two text colors (100% + one at 40–70% opacity). Smallest text must NOT also be lowest contrast. You should be able to verbally rank every text element and see styling match the ranking. [retired attribution: 7sUUzOCv47U 4:51–6:12][retired attribution: Lp6ey4AyDzA 0:40]
+- Hero copy: ~7-word headline / ~14-word subhead is a drafting heuristic, not an audit threshold; test literal comprehension for the defined audience. Don't let sizes across the page diverge into “two different websites” — unify unjustified outliers. [retired attribution: 9WVt1CelBfg 1:02][RynySryqM_0 3:32–3:53][retired attribution: V3Omp1hm0Sg 4:25]
+- Giant display text as a design object: once, at most twice per page. [retired attribution: Lp6ey4AyDzA 4:51]
 - Treat a multi-line identity or title as a composed lockup, not as ordinary browser wrapping. Inspect the actual rendered line boxes: a connector such as `&`, `and`, or `+` stranded on its own line must be deliberately scaled and optically placed relative to the names or phrases it joins. Stress short, long, compound, and localized text at real widths; preserve intentional asymmetry, but never mistake an automatic stair-step for a design decision. [field 2026-08-16]
 
 ## 11. Spacing, corners & grids — the numbers
 
-- Proximity encodes grouping: heading→subtext 8px, eyebrow→heading 12px, buttons→text 32px. 4/8px base grid for small elements; large dimensions round to 5/10 (120 vs 128 is imperceptible). [9WVt1CelBfg 0:41][c1TvOcKdBVE 6:06]
-- Nested corner radii: inner = outer − gap (30 outer, 10 gap → 20 inner). Equal nested radii is a visible tell. Pills need no correction. Mixed radii across similar components = beginner tell; standardize (e.g. 10px). Max iOS corner smoothing for premium squircles. [c1TvOcKdBVE 1:08–2:03][AH_ugxmLeUM 2:48]
-- Chip padding: vertical = ¼–½ of horizontal; chips are thinner than buttons and never carry the primary CTA color. Button padding: horizontal ≈ 2× vertical. [gKM6b2EnW1k 9:12–9:33][EcbgbKtOELY 6:54]
-- Overusing whitespace is also a failure: giant gaps make elements float with no hierarchy — pulling related things closer CREATES hierarchy. [V3Omp1hm0Sg 0:41]
-- Section boundaries must make grouping legible. A free-standing control that touches a preceding bordered panel reads as attached, clipped, or owned by that panel; measure edge-to-edge gaps, keep them on the spacing grid, and make the break before the next major section stronger than an ordinary within-group gap. Zero-gap adjacency is valid only for an intentional joined control. [EcbgbKtOELY 2:05][V3Omp1hm0Sg 0:41]
-- Design at real viewport height: 1920-wide desktop leaves ~1000px after browser chrome; Dribbble shots cheat with ~50% more. Review at true scale on the target device. [BvbFPzLjWcU 3:25][Lp6ey4AyDzA 6:26]
-- Grid-breaking is fine if balanced; breaking elements should funnel attention toward the center. Users expect conventions (top-nav, L→R, obvious CTA) — deviate only in service of the user. [AH_ugxmLeUM 2:05][SfX43uIubj4 1:22][HE4rLEQpiXY 1:41]
+- Proximity encodes grouping: heading→subtext 8px, eyebrow→heading 12px, buttons→text 32px. 4/8px base grid for small elements; large dimensions round to 5/10 (120 vs 128 is imperceptible). [retired attribution: 9WVt1CelBfg 0:41][retired attribution: c1TvOcKdBVE 6:06]
+- Nested corner radii: inner = outer − gap (30 outer, 10 gap → 20 inner). Equal nested radii is a visible tell. Pills need no correction. Mixed radii across similar components = beginner tell; standardize (e.g. 10px). Max iOS corner smoothing for premium squircles. [retired attribution: c1TvOcKdBVE 1:08–2:03][retired attribution: AH_ugxmLeUM 2:48]
+- Chip padding: vertical = ¼–½ of horizontal; chips are thinner than buttons and never carry the primary CTA color. Button padding: horizontal ≈ 2× vertical. [retired attribution: gKM6b2EnW1k 9:12–9:33][retired attribution: EcbgbKtOELY 6:54]
+- Overusing whitespace is also a failure: giant gaps make elements float with no hierarchy — pulling related things closer CREATES hierarchy. [retired attribution: V3Omp1hm0Sg 0:41]
+- Section boundaries must make grouping legible. A free-standing control that touches a preceding bordered panel reads as attached, clipped, or owned by that panel; measure edge-to-edge gaps, keep them on the spacing grid, and make the break before the next major section stronger than an ordinary within-group gap. Zero-gap adjacency is valid only for an intentional joined control. [retired attribution: EcbgbKtOELY 2:05][retired attribution: V3Omp1hm0Sg 0:41]
+- Design at real viewport height: 1920-wide desktop leaves ~1000px after browser chrome; Dribbble shots cheat with ~50% more. Review at true scale on the target device. [retired attribution: BvbFPzLjWcU 3:25][retired attribution: Lp6ey4AyDzA 6:26]
+- Grid-breaking is fine if balanced; breaking elements should funnel attention toward the center. Users expect conventions (top-nav, L→R, obvious CTA) — deviate only in service of the user. [retired attribution: AH_ugxmLeUM 2:05][retired attribution: SfX43uIubj4 1:22][retired attribution: HE4rLEQpiXY 1:41]
 
 ## 12. Product-UI color systems — the numbers
 
-- 60-30-10 does NOT apply to product UI; real products skew hard (Vercel ≈ 90/8/2). Product needs ~4 background layers, 1–2 strokes, ~3 text tones before hovers; landing pages 3–5 neutrals. [66oOi9OLMCw 0:00–0:42]
-- Backgrounds near-white, rarely pure (Linear 99%, Vercel 98%) so pure-white cards can sit on them. Never pure white/black — tint with the accent hue (GitHub dark-blue, light-orange). Tailwind fallback: light = 50 bg + 500 accent; dark = 950 bg + 300 primary. [66oOi9OLMCw 0:21][c1TvOcKdBVE 6:48–6:56]
-- Text tone ladder: headings ~11% white, body 15–20%, subtext 30–40%. Button darkness tracks importance (ghost → black); most utility buttons ~90–95% white. Card edges ~85% white, not thin black borders. [66oOi9OLMCw 1:22–1:43]
-- Accent as a ramp: primary 500/600, hover 700, links 400/500; dark mode drops primary to 300/400. Dark mode needs DOUBLE the tonal spacing (4–6% steps vs 2%) and surfaces must lighten as they elevate; never invert light mode — collapse colors closer instead. [66oOi9OLMCw 2:25–4:08][Vy0KKvZJRH8 4:54]
-- Palette math: HSB darker step = sat +20, brightness −10, hue ~20 toward blue. OKLCH chart series: fixed lightness/chroma, hue +25–30 per series for equal perceived brightness. Theme a neutral ramp: L −0.03, C +0.02, shift hue. [c1TvOcKdBVE 3:26–3:47][66oOi9OLMCw 4:50–5:53]
-- Muted colors are the maturity tell: off-whites, bluish-blacks; saturated-corner-of-the-picker colors = beginner. Gradients only within one hue; if a gradient/shadow isn't clearly working, delete it. [Lp6ey4AyDzA 3:06, 5:31][6CC8lLnqa28 0:46][AH_ugxmLeUM 1:06]
-- Shadow math: x ≤ y, blur = 1.3–2× y, opacity 15–20% (not Figma's 25%), light-gray not transparent-black. [Lp6ey4AyDzA 5:52][NtZeYmTMuo4 0:20]
+- 60-30-10 does NOT apply to product UI; real products skew hard (Vercel ≈ 90/8/2). Product needs ~4 background layers, 1–2 strokes, ~3 text tones before hovers; landing pages 3–5 neutrals. [retired attribution: 66oOi9OLMCw 0:00–0:42]
+- Backgrounds near-white, rarely pure (Linear 99%, Vercel 98%) so pure-white cards can sit on them. Never pure white/black — tint with the accent hue (GitHub dark-blue, light-orange). Tailwind fallback: light = 50 bg + 500 accent; dark = 950 bg + 300 primary. [retired attribution: 66oOi9OLMCw 0:21][retired attribution: c1TvOcKdBVE 6:48–6:56]
+- Text tone ladder: headings ~11% white, body 15–20%, subtext 30–40%. Button darkness tracks importance (ghost → black); most utility buttons ~90–95% white. Card edges ~85% white, not thin black borders. [retired attribution: 66oOi9OLMCw 1:22–1:43]
+- Accent as a ramp: primary 500/600, hover 700, links 400/500; dark mode drops primary to 300/400. Dark mode needs DOUBLE the tonal spacing (4–6% steps vs 2%) and surfaces must lighten as they elevate; never invert light mode — collapse colors closer instead. [retired attribution: 66oOi9OLMCw 2:25–4:08][retired attribution: Vy0KKvZJRH8 4:54]
+- Palette math: HSB darker step = sat +20, brightness −10, hue ~20 toward blue. OKLCH chart series: fixed lightness/chroma, hue +25–30 per series for equal perceived brightness. Theme a neutral ramp: L −0.03, C +0.02, shift hue. [retired attribution: c1TvOcKdBVE 3:26–3:47][retired attribution: 66oOi9OLMCw 4:50–5:53]
+- Muted colors are the maturity tell: off-whites, bluish-blacks; saturated-corner-of-the-picker colors = beginner. Gradients only within one hue; if a gradient/shadow isn't clearly working, delete it. [retired attribution: Lp6ey4AyDzA 3:06, 5:31][retired attribution: 6CC8lLnqa28 0:46][retired attribution: AH_ugxmLeUM 1:06]
+- Shadow math: x ≤ y, blur = 1.3–2× y, opacity 15–20% (not Figma's 25%), light-gray not transparent-black. [retired attribution: Lp6ey4AyDzA 5:52][retired attribution: NtZeYmTMuo4 0:20]
 
 ## 13. Components: buttons, forms, nav, cards, footers
 
-- One primary CTA per screen/section; two equally weighted filled buttons = hierarchy failure. Destructive confirm modal: destructive action gets the red fill, Cancel gets outline/reduced opacity. [Lp6ey4AyDzA 3:49–4:10][6CC8lLnqa28 2:58]
-- Review every unique rendered button pattern as a component, not just the shared CSS class: its shape must fit the job, equivalent actions must share radius and proportions, horizontal padding should be about twice vertical padding, and an ordinary action must not become a banner-sized rectangle without a task reason. [AH_ugxmLeUM 2:40–3:18][EcbgbKtOELY 6:54]
-- Read the words inside every button at normal scanning speed. Functional controls use a specific verb and restrained casing/tracking; widely spaced uppercase is an identity or ceremonial treatment, not the default for an operational action. Preserve deliberate compact icon controls and editorial display treatments only when their role remains unambiguous. [AH_ugxmLeUM 2:40–3:18][EcbgbKtOELY 3:45][Ksx9C2-3yMo 3:26]
-- Do not grade every surface by one density or presentation ideal. Operational dashboards prioritize scan order, state comparison, and literal actions; creation flows prioritize sequence and field grouping; media galleries prioritize identity, imagery, and one contribution path; presentation screens minimize chrome. A coherent product can—and often should—use different compositions while retaining shared tokens and interaction semantics. [Yr2uIcFZDDQ 2:21–7:12][gKM6b2EnW1k 3:24–4:05][Gfsd8NNuD9g 1:32–3:30]
-- In a repeated operational collection, inspect the complete row anatomy: label, value, supporting detail, state, height, and divider. Related pieces stay close; peer rows stay comparable; a three-line fact does not become a tall card merely because space is available. [V3Omp1hm0Sg 0:41][Ksx9C2-3yMo 0:21][gKM6b2EnW1k 3:24–4:05]
-- Make exceptions louder than reassurance. Repeated healthy or Ready states remain quiet and aligned; Blocked, unavailable, or actionable states receive the semantic color and local emphasis. Do not make every status an equally loud uppercase badge, and do not label an unfinished rehearsal as a generic warning when “To verify” names the task more accurately. [EOcY3hPMQkk 0:15][Ksx9C2-3yMo 4:59][q1lGlhRnzsM 1:01–1:44]
-- Recovery copy belongs beside the state it resolves and names the condition, actor, next action, and retained state when relevant. Delete a separate recovery card when the blocked row already explains the action; remove duration, scope, or exclusion prose when nearby headings and controls already communicate it without ambiguity. [Yr2uIcFZDDQ 5:50 adjacent][q1lGlhRnzsM 1:01–1:23][EcbgbKtOELY 4:05]
-- Forms: never placeholder-as-label (label above, placeholder = example value); input fill off-white + stroke at 40% opacity; sign-up modal needs explicit "Create account" + switch-to-login link. [gKM6b2EnW1k 6:48–7:29]
-- Mobile tab bar: protruding center "+" is an anti-pattern — inline it; inactive icons need real contrast; labels optional by icon obscurity; ≤5 links (3–4 ideal), targets >44px. [gKM6b2EnW1k 0:20–1:21][Gfsd8NNuD9g 0:20]
-- Card grids: whole card is the link (hover arrow), no per-card CTA unless the action is specific. Image cards: image ~¾ height + genuinely smooth gradient overlay. Fewer containers/dividers/lines — whitespace separates; tight lists: alternating row tint beats per-row lines. [gKM6b2EnW1k 3:24–4:05][c1TvOcKdBVE 5:26–5:52][Lp6ey4AyDzA 1:21]
-- Kill labels the UI already implies; group related fields, rank groups, right-align paired values, icons for minor details. [c1TvOcKdBVE 4:30–5:10]
-- Pricing cards: checkmarks not bullets, show ≥1 feature the tier lacks, honest billing note, verb CTA, tinted band instead of divider; CTA above features must demote to outline. ≤4 plans; price bigger than plan name; show the discount and what the next tier adds. [gKM6b2EnW1k 4:46–5:26][PDcQJOPby1k 3:24]
-- Footers sized to content: 3–5 links = centered logo/links/socials, not a five-column mega-footer. Hero with a functional input/search beats a plain button. [gKM6b2EnW1k 7:50][pGYLZyBE32o 1:01]
-- Icons: one family, consistent stroke/fill; size = text line-height; unlabeled only for universal glyphs, else tooltips; icons need no color (color = status). [AH_ugxmLeUM 3:34][Lp6ey4AyDzA 2:04][EcbgbKtOELY 6:54]
-- Carousels: position indicators + real arrows (dark blurred pill), 3–10 cards max; swipe affordances always need a button/long-press equivalent. [gKM6b2EnW1k 10:01][P2ksReDwWkE 7:35][14h1VnkQvIc 4:14]
+- One primary CTA per screen/section; two equally weighted filled buttons = hierarchy failure. Destructive confirm modal: destructive action gets the red fill, Cancel gets outline/reduced opacity. [retired attribution: Lp6ey4AyDzA 3:49–4:10][retired attribution: 6CC8lLnqa28 2:58]
+- Review every unique rendered button pattern as a component, not just the shared CSS class: its shape must fit the job, equivalent actions must share radius and proportions, horizontal padding should be about twice vertical padding, and an ordinary action must not become a banner-sized rectangle without a task reason. [retired attribution: AH_ugxmLeUM 2:40–3:18][retired attribution: EcbgbKtOELY 6:54]
+- Read the words inside every button at normal scanning speed. Functional controls use a specific verb and restrained casing/tracking; widely spaced uppercase is an identity or ceremonial treatment, not the default for an operational action. Preserve deliberate compact icon controls and editorial display treatments only when their role remains unambiguous. [retired attribution: AH_ugxmLeUM 2:40–3:18][retired attribution: EcbgbKtOELY 3:45][retired attribution: Ksx9C2-3yMo 3:26]
+- Do not grade every surface by one density or presentation ideal. Operational dashboards prioritize scan order, state comparison, and literal actions; creation flows prioritize sequence and field grouping; media galleries prioritize identity, imagery, and one contribution path; presentation screens minimize chrome. A coherent product can—and often should—use different compositions while retaining shared tokens and interaction semantics. [retired attribution: Yr2uIcFZDDQ 2:21–7:12][retired attribution: gKM6b2EnW1k 3:24–4:05][retired attribution: Gfsd8NNuD9g 1:32–3:30]
+- In a repeated operational collection, inspect the complete row anatomy: label, value, supporting detail, state, height, and divider. Related pieces stay close; peer rows stay comparable; a three-line fact does not become a tall card merely because space is available. [retired attribution: V3Omp1hm0Sg 0:41][retired attribution: Ksx9C2-3yMo 0:21][retired attribution: gKM6b2EnW1k 3:24–4:05]
+- Make exceptions louder than reassurance. Repeated healthy or Ready states remain quiet and aligned; Blocked, unavailable, or actionable states receive the semantic color and local emphasis. Do not make every status an equally loud uppercase badge, and do not label an unfinished rehearsal as a generic warning when “To verify” names the task more accurately. [retired attribution: EOcY3hPMQkk 0:15][retired attribution: Ksx9C2-3yMo 4:59][q1lGlhRnzsM 1:01–1:44]
+- Recovery copy belongs beside the state it resolves and names the condition, actor, next action, and retained state when relevant. Delete a separate recovery card when the blocked row already explains the action; remove duration, scope, or exclusion prose when nearby headings and controls already communicate it without ambiguity. [retired attribution: Yr2uIcFZDDQ 5:50 adjacent][q1lGlhRnzsM 1:01–1:23][retired attribution: EcbgbKtOELY 4:05]
+- Forms: never placeholder-as-label (label above, placeholder = example value); input fill off-white + stroke at 40% opacity; sign-up modal needs explicit "Create account" + switch-to-login link. [retired attribution: gKM6b2EnW1k 6:48–7:29]
+- Mobile tab bar: protruding center "+" is an anti-pattern — inline it; inactive icons need real contrast; labels optional by icon obscurity; ≤5 links (3–4 ideal), targets >44px. [retired attribution: gKM6b2EnW1k 0:20–1:21][retired attribution: Gfsd8NNuD9g 0:20]
+- Card grids: whole card is the link (hover arrow), no per-card CTA unless the action is specific. Image cards: image ~¾ height + genuinely smooth gradient overlay. Fewer containers/dividers/lines — whitespace separates; tight lists: alternating row tint beats per-row lines. [retired attribution: gKM6b2EnW1k 3:24–4:05][retired attribution: c1TvOcKdBVE 5:26–5:52][retired attribution: Lp6ey4AyDzA 1:21]
+- Kill labels the UI already implies; group related fields, rank groups, right-align paired values, icons for minor details. [retired attribution: c1TvOcKdBVE 4:30–5:10]
+- Pricing cards: checkmarks not bullets, show ≥1 feature the tier lacks, honest billing note, verb CTA, tinted band instead of divider; CTA above features must demote to outline. ≤4 plans; price bigger than plan name; show the discount and what the next tier adds. [retired attribution: gKM6b2EnW1k 4:46–5:26][retired attribution: PDcQJOPby1k 3:24]
+- Footers sized to content: 3–5 links = centered logo/links/socials, not a five-column mega-footer. Hero with a functional input/search beats a plain button. [retired attribution: gKM6b2EnW1k 7:50][retired attribution: pGYLZyBE32o 1:01]
+- Icons: one family, consistent stroke/fill; size = text line-height; unlabeled only for universal glyphs, else tooltips; icons need no color (color = status). [retired attribution: AH_ugxmLeUM 3:34][retired attribution: Lp6ey4AyDzA 2:04][retired attribution: EcbgbKtOELY 6:54]
+- Carousels: position indicators + real arrows (dark blurred pill), 3–10 cards max; swipe affordances always need a button/long-press equivalent. [retired attribution: gKM6b2EnW1k 10:01][retired attribution: P2ksReDwWkE 7:35][retired attribution: 14h1VnkQvIc 4:14]
 
 ## 14. Charts & dashboards (deep set)
 
-- Never smooth/curve data lines (can't locate the data point); don't fade the line at the newest data; bar counts must match the data (16 bars ≠ 7 days); no rounded bar tops hiding values. [gKM6b2EnW1k 2:22][Yr2uIcFZDDQ 4:27][AH_ugxmLeUM 6:22]
-- Minimum chart kit: horizontal gridlines + point markers; full-size adds vertical gridlines, visible timeframe selector, legend, expand icon; previous-period gray comparison line is high value. [gKM6b2EnW1k 2:02–3:03][Yr2uIcFZDDQ 4:48]
-- Dashboard = priority grid: rank every module, most important top-left, low priority bottom-right; consolidate orphan widgets into their logical parent; delete widgets whose meaning you can't state; never show the same fact twice. [Yr2uIcFZDDQ 2:21–7:12]
-- No obvious-from-context screen titles ("Financial Dashboard"); primary content is a section, not a click; duplicate controls (two search bars) are defects; alerts need a warning icon + concrete facts (amount/date/place). [Yr2uIcFZDDQ 1:01–5:50]
-- Match chart type to data (two-sided bars for income/expense, pie for composition) — "data representation will make or break the dashboard." [Yr2uIcFZDDQ 6:51–7:53]
+- Never smooth/curve data lines (can't locate the data point); don't fade the line at the newest data; bar counts must match the data (16 bars ≠ 7 days); no rounded bar tops hiding values. [retired attribution: gKM6b2EnW1k 2:22][retired attribution: Yr2uIcFZDDQ 4:27][retired attribution: AH_ugxmLeUM 6:22]
+- Minimum chart kit: horizontal gridlines + point markers; full-size adds vertical gridlines, visible timeframe selector, legend, expand icon; previous-period gray comparison line is high value. [retired attribution: gKM6b2EnW1k 2:02–3:03][retired attribution: Yr2uIcFZDDQ 4:48]
+- Dashboard = priority grid: rank every module, most important top-left, low priority bottom-right; consolidate orphan widgets into their logical parent; delete widgets whose meaning you can't state; never show the same fact twice. [retired attribution: Yr2uIcFZDDQ 2:21–7:12]
+- No obvious-from-context screen titles ("Financial Dashboard"); primary content is a section, not a click; duplicate controls (two search bars) are defects; alerts need a warning icon + concrete facts (amount/date/place). [retired attribution: Yr2uIcFZDDQ 1:01–5:50]
+- Match chart type to data (two-sided bars for income/expense, pie for composition) — "data representation will make or break the dashboard." [retired attribution: Yr2uIcFZDDQ 6:51–7:53]
 
 ## 15. Mobile & native patterns
 
-- Mobile type goes UP not down (iOS base 17px vs macOS 13px). One screen, one job; add pages, not layouts. Sections flow in ONE direction (stack or h-scroll, never both). Four building blocks: cards, text/links, images, inputs; no double-nested cards. [Gfsd8NNuD9g 1:32–3:30]
-- Thumb reach: primary actions at the bottom; Fitts's law — enlarge target, shorten travel (TikTok: swipe target ≈ whole screen); right-side action rails for the right-handed majority. [goWOAFqJHpA 1:30][ixUq4HM4FNg 4:51–5:07]
-- Bottom sheets when context must persist; background zooms out on open; long-press blurs + zooms target; contextual (not persistent) actions. Both empty states designed: first-run (point at primary action) and no-results (acknowledge query, suggest, exit). [Gfsd8NNuD9g 3:44–6:27]
-- macOS-native: global actions top bar / nav sidebar / content center; top ~50px = drag region; traffic lights integrated; prominent search; drag-in AND out; shortcuts need visible feedback + cheat sheet; onboarding ends by making the user perform the shortcut. [Vy0KKvZJRH8 2:25–8:15]
-- Slide-to-confirm for irreversible actions (harder to trigger accidentally). [14h1VnkQvIc 5:07]
+- Mobile type goes UP not down (iOS base 17px vs macOS 13px). One screen, one job; add pages, not layouts. Sections flow in ONE direction (stack or h-scroll, never both). Four building blocks: cards, text/links, images, inputs; no double-nested cards. [retired attribution: Gfsd8NNuD9g 1:32–3:30]
+- Thumb reach: primary actions at the bottom; Fitts's law — enlarge target, shorten travel (TikTok: swipe target ≈ whole screen); right-side action rails for the right-handed majority. [retired attribution: goWOAFqJHpA 1:30][retired attribution: ixUq4HM4FNg 4:51–5:07]
+- Bottom sheets when context must persist; background zooms out on open; long-press blurs + zooms target; contextual (not persistent) actions. Both empty states designed: first-run (point at primary action) and no-results (acknowledge query, suggest, exit). [retired attribution: Gfsd8NNuD9g 3:44–6:27]
+- macOS-native: global actions top bar / nav sidebar / content center; top ~50px = drag region; traffic lights integrated; prominent search; drag-in AND out; shortcuts need visible feedback + cheat sheet; onboarding ends by making the user perform the shortcut. [retired attribution: Vy0KKvZJRH8 2:25–8:15]
+- Slide-to-confirm for irreversible actions (harder to trigger accidentally). [retired attribution: 14h1VnkQvIc 5:07]
 
 ## 16. Motion — recipes and limits
 
-- Almost never linear easing; expo.inOut (or equivalent bezier) is the premium signature. Working values: hover pop spring 500ms/stiffness 636/damping 24; spinner spring stiffness 550/damping 40; stagger 0.2s, duration 0.6s; tooltip delay 1000ms. [14h1VnkQvIc 0:42][ld1zhQMXxXU 2:49–4:19][d4MF6pdAZNw 5:36][NtZeYmTMuo4 8:18]
-- Load reveal: content beneath must move WITH the preloader (offset down, slide together); nav fades in after, ~0.3s plain. Hold ~800–1000ms, main reveal 700–1300ms. [nl8OFGdx75w 1:00–2:28][d4MF6pdAZNw 5:57]
-- Five animation types to audit: entrance, hover/click, scroll, looped, mouse. Default posture subtle; break the pattern exactly once per page. Looped = slow and minimal; mouse-follow needs touch fallback; scroll-jack sparingly if ever. [ZsP20PN14O0 0:00–5:46][tNMAFjzapOk 3:19][HE4rLEQpiXY 4:07]
-- Direction encodes meaning: up-from-bottom = temporary, in-from-left = flow progress. Motion must serve clarity (morph product image into next section), never exist for itself. [tNMAFjzapOk 2:11–4:47]
-- Every click gets immediate feedback (gray on press, spinner if slow) and feedback propagates (fill save icon AND badge the Saved tab). Slide-in checkmarks via mask beat fade-ins; incoming elements get a few px offset + opacity 0 so they slide-fade in. [AH_ugxmLeUM 5:32–5:50][NtZeYmTMuo4 3:08–9:41]
-- Heavy 3D is dated, not premium ("$30k-GPU sites"); it mainly distracts from weak design. Judge rotating 3D by lighting artifacts. Usability is the ceiling on all effects. [VPeTgU7la34 4:07][A_Ozpb0XDuw 0:49–4:10][6CC8lLnqa28 4:06]
+- Almost never linear easing; expo.inOut (or equivalent bezier) is the premium signature. Working values: hover pop spring 500ms/stiffness 636/damping 24; spinner spring stiffness 550/damping 40; stagger 0.2s, duration 0.6s; tooltip delay 1000ms. [retired attribution: 14h1VnkQvIc 0:42][retired attribution: ld1zhQMXxXU 2:49–4:19][retired attribution: d4MF6pdAZNw 5:36][retired attribution: NtZeYmTMuo4 8:18]
+- Load reveal: content beneath must move WITH the preloader (offset down, slide together); nav fades in after, ~0.3s plain. Hold ~800–1000ms, main reveal 700–1300ms. [retired attribution: nl8OFGdx75w 1:00–2:28][retired attribution: d4MF6pdAZNw 5:57]
+- Five animation types to audit: entrance, hover/click, scroll, looped, mouse. Default posture subtle; break the pattern exactly once per page. Looped = slow and minimal; mouse-follow needs touch fallback; scroll-jack sparingly if ever. [retired attribution: ZsP20PN14O0 0:00–5:46][retired attribution: tNMAFjzapOk 3:19][retired attribution: HE4rLEQpiXY 4:07]
+- Direction encodes meaning: up-from-bottom = temporary, in-from-left = flow progress. Motion must serve clarity (morph product image into next section), never exist for itself. [retired attribution: tNMAFjzapOk 2:11–4:47]
+- Every click gets immediate feedback (gray on press, spinner if slow) and feedback propagates (fill save icon AND badge the Saved tab). Slide-in checkmarks via mask beat fade-ins; incoming elements get a few px offset + opacity 0 so they slide-fade in. [retired attribution: AH_ugxmLeUM 5:32–5:50][retired attribution: NtZeYmTMuo4 3:08–9:41]
+- Heavy 3D is dated, not premium ("$30k-GPU sites"); it mainly distracts from weak design. Judge rotating 3D by lighting artifacts. Usability is the ceiling on all effects. [retired attribution: VPeTgU7la34 4:07][retired attribution: A_Ozpb0XDuw 0:49–4:10][retired attribution: 6CC8lLnqa28 4:06]
 
 ## 17. Landing-page section library
 
-- Logo wall = near-universal social proof (41/50 SaaS sites); premium = marquee + edge gradient + progressive blur. Competitor call-outs are a legitimate section (soft: Coda; shameless: Basecamp). [VPeTgU7la34 0:21–1:43]
-- Default hero (big headline + big product image + space) works but must be differentiated by ONE thing: distinct font, inline diagram, or interactivity. Giant-headline hero: contrast between ~290px display and tiny nav, navbar placed BELOW the headline. [VPeTgU7la34 2:03][P2ksReDwWkE 3:05]
-- Tabbed multi-section: design EVERY tab (shipping one is the tell). Bento: needs enough content; don't lock the grid before the content plan; keep it dev-implementable. Scroll-stacked cards fit 3–5 steps. [VPeTgU7la34 3:25–5:49][P2ksReDwWkE 6:12–8:57]
-- Images in nav dropdowns = highest-value modern pattern (menu-with-photos effect; Rivian R1T vs R1S). [VPeTgU7la34 6:30][EHwZzWd-OnQ 7:37]
-- Section variety is required: two consecutive sections with identical structure = flag; flip one, or convert to bento/slider. Break-the-box overlaps beat everything-in-frame layouts. Text-only sections need 3+ lines or the whitespace reads empty. [V3Omp1hm0Sg 4:46–6:49][ulSOdTgoGeY 0:41–2:55][P2ksReDwWkE 11:21]
-- Image treatments that always work: background-removed cutouts, tight detail crops, wide shot + scrim + text; mask images into the site's shape language; sample section background gradients from adjacent images; text over photos ALWAYS needs a scrim and must avoid the focal point. [ulSOdTgoGeY 2:24–2:45][V3Omp1hm0Sg 2:44–5:06]
-- Underused trends: hand-drawn overlays on clean type (low skill, high payoff); structural line grids (Vercel); text-swap on scroll; animated process diagrams; 404 pages as free personality. [EHwZzWd-OnQ 1:17–7:17][SfX43uIubj4 5:55]
+- Logo wall = near-universal social proof (41/50 SaaS sites); premium = marquee + edge gradient + progressive blur. Competitor call-outs are a legitimate section (soft: Coda; shameless: Basecamp). [retired attribution: VPeTgU7la34 0:21–1:43]
+- Default hero (big headline + big product image + space) works but must be differentiated by ONE thing: distinct font, inline diagram, or interactivity. Giant-headline hero: contrast between ~290px display and tiny nav, navbar placed BELOW the headline. [retired attribution: VPeTgU7la34 2:03][retired attribution: P2ksReDwWkE 3:05]
+- Tabbed multi-section: design EVERY tab (shipping one is the tell). Bento: needs enough content; don't lock the grid before the content plan; keep it dev-implementable. Scroll-stacked cards fit 3–5 steps. [retired attribution: VPeTgU7la34 3:25–5:49][retired attribution: P2ksReDwWkE 6:12–8:57]
+- Images in nav dropdowns = highest-value modern pattern (menu-with-photos effect; Rivian R1T vs R1S). [retired attribution: VPeTgU7la34 6:30][retired attribution: EHwZzWd-OnQ 7:37]
+- Section variety is required: two consecutive sections with identical structure = flag; flip one, or convert to bento/slider. Break-the-box overlaps beat everything-in-frame layouts. Text-only sections need 3+ lines or the whitespace reads empty. [retired attribution: V3Omp1hm0Sg 4:46–6:49][retired attribution: ulSOdTgoGeY 0:41–2:55][retired attribution: P2ksReDwWkE 11:21]
+- Image treatments that always work: background-removed cutouts, tight detail crops, wide shot + scrim + text; mask images into the site's shape language; sample section background gradients from adjacent images; text over photos ALWAYS needs a scrim and must avoid the focal point. [retired attribution: ulSOdTgoGeY 2:24–2:45][retired attribution: V3Omp1hm0Sg 2:44–5:06]
+- Underused trends: hand-drawn overlays on clean type (low skill, high payoff); structural line grids (Vercel); text-swap on scroll; animated process diagrams; 404 pages as free personality. [retired attribution: EHwZzWd-OnQ 1:17–7:17][retired attribution: SfX43uIubj4 5:55]
 
 ## 18. AI-product UI patterns
 
-- Prompt box above the fold is the expected AI pattern; good ones preview attachments, collapse pasted code, offer mode chips + context attach + advanced-mode disclosure. [If7iCPDy2vk 0:21–0:42]
-- Stream word-by-word into skeleton/shimmer placeholders; short looping fluid loaders (Notion dots, Claude star). Show the work (research-trail steps fading in) — collaborator, not black box. Confidence pills (high/unverified, click for score). [If7iCPDy2vk 1:23–5:10]
-- History judged on retrievability (previews, delete, search); memory exposed and user-controllable; inline prompting (highlight → type) beats regeneration. [If7iCPDy2vk 1:51–2:48]
+- Prompt box above the fold is the expected AI pattern; good ones preview attachments, collapse pasted code, offer mode chips + context attach + advanced-mode disclosure. [retired attribution: If7iCPDy2vk 0:21–0:42]
+- Stream word-by-word into skeleton/shimmer placeholders; short looping fluid loaders (Notion dots, Claude star). Show the work (research-trail steps fading in) — collaborator, not black box. Confidence pills (high/unverified, click for score). [retired attribution: If7iCPDy2vk 1:23–5:10]
+- History judged on retrievability (previews, delete, search); memory exposed and user-controllable; inline prompting (highlight → type) beats regeneration. [retired attribution: If7iCPDy2vk 1:51–2:48]
 
 ## 19. Vibe-code tells (expanded)
 
-- The big three AI fixes: fonts, alignment, color. Emojis-as-icons = #1 generated-UI signature. Purples too purple, backgrounds too blue-gray, low-contrast chips; semantic color misuse (everything in "completed" green; "in progress" with no %). [xHD01_Onac0 3:07–5:32]
-- Structural symptoms: useless nav section labels ("Menu", "Other"), misaligned sidebar items, gradient letter-avatars, stray account rows, cards that do nothing, flat empty density (AI drops dense detail silently). [xHD01_Onac0 4:55][PDcQJOPby1k 1:11–3:24]
-- "Corporate AI mush" fix: context-carrying decoration (product-relevant illustrations, scribbles) with generous text spacing; friendly plain copy over jargon (Basecamp). [SfX43uIubj4 0:00–5:10]
-- Dribbble-not-shippable markers: no logo, decorative blobs, testimonial-in-hero, notched cutout images, absurd copy, oversized canvas. Aesthetic-usability effect cuts both ways — pretty is perceived as usable, so verify function separately. [BvbFPzLjWcU 0:00–2:45][5JxUJ1fuyO8 7:13]
+- The big three AI fixes: fonts, alignment, color. Emojis-as-icons = #1 generated-UI signature. Purples too purple, backgrounds too blue-gray, low-contrast chips; semantic color misuse (everything in "completed" green; "in progress" with no %). [retired attribution: xHD01_Onac0 3:07–5:32]
+- Structural symptoms: useless nav section labels ("Menu", "Other"), misaligned sidebar items, gradient letter-avatars, stray account rows, cards that do nothing, flat empty density (AI drops dense detail silently). [retired attribution: xHD01_Onac0 4:55][retired attribution: PDcQJOPby1k 1:11–3:24]
+- "Corporate AI mush" fix: context-carrying decoration (product-relevant illustrations, scribbles) with generous text spacing; friendly plain copy over jargon (Basecamp). [retired attribution: SfX43uIubj4 0:00–5:10]
+- Dribbble-not-shippable markers: no logo, decorative blobs, testimonial-in-hero, notched cutout images, absurd copy, oversized canvas. Aesthetic-usability effect cuts both ways — pretty is perceived as usable, so verify function separately. [retired attribution: BvbFPzLjWcU 0:00–2:45][retired attribution: 5JxUJ1fuyO8 7:13]
 
 ## 20. Engagement mechanics & dark-pattern flags
 
-- Gamification kit: central earned currency + second purchasable currency, visible progress (done AND remaining), social layer with promotion/demotion bands, rewards tied to real goals, completion hunts. Onboarding: connect data → reassure on privacy → show value BEFORE asking for goals. [jSxxAFxjxbU 0:25–4:47]
-- Personalization must be legible (recognizable buckets, shareable representations) — hyper-specific AI categories failed in Spotify Wrapped; comparison-to-past-self framing is cheap high value; never remove features users anchored on. [goWOAFqJHpA 0:00–5:27]
-- Flag as dark patterns: shame-nag modals with subscribe-to-dismiss, ad-gated continues, blocking housekeeping modals with no off-ramp, demoralizing goal framing, streak-punishment games, walls on trivially expected content, social-pressure checkout add-ons. [BUDipdbKK7Y 0:34–4:17]
+- Gamification kit: central earned currency + second purchasable currency, visible progress (done AND remaining), social layer with promotion/demotion bands, rewards tied to real goals, completion hunts. Onboarding: connect data → reassure on privacy → show value BEFORE asking for goals. [retired attribution: jSxxAFxjxbU 0:25–4:47]
+- Personalization must be legible (recognizable buckets, shareable representations) — hyper-specific AI categories failed in Spotify Wrapped; comparison-to-past-self framing is cheap high value; never remove features users anchored on. [retired attribution: goWOAFqJHpA 0:00–5:27]
+- Flag as dark patterns: shame-nag modals with subscribe-to-dismiss, ad-gated continues, blocking housekeeping modals with no off-ramp, demoralizing goal framing, streak-punishment games, walls on trivially expected content, social-pressure checkout add-ons. [retired attribution: BUDipdbKK7Y 0:34–4:17]
 
 ## 21. Editorial slop — validated field axis
 
 **Admission:** the field candidates were checked against the standing corpus plus NNgroup, Baymard, and repeated live YC critiques. Compiled 2026-08-08. **Confidence: moderate** — inconsistency, ambiguity, missing recovery information, and audience mismatch are observable; vocabulary frequency alone cannot prove AI authorship.
 
 - **Hero-verb inflation is a comparison test, not a banned-word list.** Flag a headline dominated by generalized verbs or adjectives — for example “elevate,” “unlock,” “seamless,” or “powerful” — only when the same viewport fails to say what the product is, who it serves, what problem changes, or how it differs. Replace internal concepts with words the intended user uses. [field 2026-08-08][RynySryqM_0 3:32–3:53][RynySryqM_0 11:31–12:34]
-- **An error must carry recovery information.** “Oops” or an apology is insufficient when the message omits what happened, what was affected, and what the user can do next; add amount, date, location, or retained-state details when they change the decision. [Yr2uIcFZDDQ 5:50 adjacent]
-- Distinguish capability from value. “Analyze data quickly” describes an operation; the surrounding copy must connect it to the user outcome and identify the intended audience. A clever or aspirational headline needs a literal companion line when it cannot do this alone. [eMMiLeo_UGI][RynySryqM_0 3:32–3:53][RynySryqM_0 7:46–8:47]
+- **An error must carry recovery information.** “Oops” or an apology is insufficient when the message omits what happened, what was affected, and what the user can do next; add amount, date, location, or retained-state details when they change the decision. [retired attribution: Yr2uIcFZDDQ 5:50 adjacent]
+- Distinguish capability from value. “Analyze data quickly” describes an operation; the surrounding copy must connect it to the user outcome and identify the intended audience. A clever or aspirational headline needs a literal companion line when it cannot do this alone. [retired attribution: eMMiLeo_UGI][RynySryqM_0 3:32–3:53][RynySryqM_0 7:46–8:47]
 - Audit voice, grammatical person, capitalization, product naming, units, and terminology across equivalent surfaces. “My account” beside “Your settings,” mixed button case, or two names for the same product is system drift when no contextual reason explains the change. [field 2026-08-08][RynySryqM_0 9:07–10:31][vv74GmBXxHE 8:38–9:00]
 - Flag shipped placeholders and non-evidence: lorem fragments, template testimonials, an unexplained “your journey starts here,” stale affiliations, or social proof that does not say what relationship is being claimed. [field 2026-08-08][RynySryqM_0 16:03–16:43]
 - Match jargon to the frame's defined audience. Specialist terms can be correct for experts; the finding arises when the target user cannot interpret the term and no plain-language label, example, or tooltip is supplied. [RynySryqM_0 2:30–3:32][vv74GmBXxHE 9:00–9:40]
@@ -208,7 +210,7 @@ Grade a landing page by level, then prescribe the next level's fixes [eMMiLeo_UG
 - **Passive voice is a responsibility test, not a ban.** Flag it only when the user cannot tell who acted, what state changed, or how to recover — for example, “Your account was suspended” with no reason, actor, retained-state detail, or next step. Keep passive constructions when the actor is unknown, irrelevant, or appropriately deemphasized. [GOVUK-CLEAR]
 - **Rhetorical construction becomes slop when it replaces information.** Repeated “What if…?”, “not X but Y,” “here is the truth,” transition-led sentences, or punchline fragments are findings only when they manufacture momentum while withholding the product, actor, condition, example, evidence, or decision the user needs. Parallel questions, em dashes, triads, fragments, parentheticals, and repetition remain legitimate teaching, genre, and comparison devices. [ORgKY9AlybA 4:06–8:32][ORgKY9AlybA 16:28–16:52]
 - Never infer language background, disability, education, or writing assistance from prose. Plain, predictable, or grammatically constrained writing can be correct for its audience. Preserve clarity and accessibility even when a more flamboyant rewrite would appear more “human” to a detector. [LIANG23][W3C-READING]
-- Cross-references: straight typewriter quotes (skill C1-5, [Butterick]); “corporate AI mush” and its fix [SfX43uIubj4 0:00].
+- Cross-references: straight typewriter quotes (skill C1-5, [Butterick]); “corporate AI mush” and its fix [retired attribution: SfX43uIubj4 0:00].
 
 **Rejected automatic tells:** exclamation marks, emoji in system copy, em dashes, triads, fragments, any single marketing verb or favorite word, passive voice by itself, a rhetorical question, short or regular sentences, low lexical variety, and the earlier ~7-word/~14-word hero budget do not independently establish a defect. Never report AI authorship or an AI probability from these features. Report the measurable ambiguity, conceptual collision, inconsistency, accessibility loss, voice failure, or task consequence instead.
 
@@ -222,7 +224,7 @@ Grade a landing page by level, then prescribe the next level's fixes [eMMiLeo_UG
 - **Hero-media slop is impact, not an arbitrary byte cutoff.** Identify the LCP element and resource, discovery delay, transfer size, and viewport fit. Keep likely LCP media discoverable in initial HTML; serve appropriate responsive variants with `srcset`/`sizes`. A good LCP target is at most 2.5 seconds at the 75th percentile. [WEBDEV-LCP][WEBDEV-RESPIMG]
 - Reserve image/video space with intrinsic `width`/`height` or an equivalent `aspect-ratio`; missing dimensions are a common CLS cause. A good CLS target is at most 0.1 at the 75th percentile. [WEBDEV-CLS]
 - Audit each webfont's necessity, fallback metrics, and explicit `font-display` behavior. The defect is invisible text, disruptive reflow, or needless critical-path cost — not the mere use of a webfont. [MDN-FONTDISPLAY][WEBDEV-CLS]
-- **A spinner is not progress.** For short work, acknowledge immediately and preserve focus. For longer work, show truthful stages or partial results, state whether input is required, expose failure/timeout/retry, and provide a return notification or resumable path when the user should leave. Random looping messages and duplicate spinners are distraction, not status. [B7k5rOgmOGY 7:45][RynySryqM_0 30:49–32:32][DBhSfROq3wU 20:15–21:40]
+- **A spinner is not progress.** For short work, acknowledge immediately and preserve focus. For longer work, show truthful stages or partial results, state whether input is required, expose failure/timeout/retry, and provide a return notification or resumable path when the user should leave. Random looping messages and duplicate spinners are distraction, not status. [retired attribution: B7k5rOgmOGY 7:45][RynySryqM_0 30:49–32:32][DBhSfROq3wU 20:15–21:40]
 - Measure third-party JavaScript by request cost, main-thread time, and render/interaction delay; remove it when it adds no clear value, otherwise keep it off the critical path with an appropriate loading strategy. “Third party” alone is not a finding. [WEBDEV-3P]
 - Use current responsiveness evidence: a good INP is at most 200 ms at the 75th percentile; above 500 ms is poor. The earlier blanket “over 400 ms” rule is retired. Slow interactions still require immediate acknowledgment when the operation itself must continue. [WEBDEV-INP]
 

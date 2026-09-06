@@ -1,6 +1,6 @@
 # SOURCES - creator & corpus registry
 
-Every rule in `PRINCIPLES.md` traces to a row here. Principles are distilled and attributed; no source text is reproduced. To add a creator: run `scripts/intake.py`, distill into a new numbered section of `PRINCIPLES.md` with `[video_id t]` citations, then reconcile the operational skill and validators.
+Active source attributions in `PRINCIPLES.md` trace to rows here. Retired markers preserve history and are not supporting evidence. Principles are distilled and attributed; no source text is reproduced. To add a creator: run `scripts/intake.py`, distill into a new numbered section of `PRINCIPLES.md` with `[video_id t]` citations, then reconcile the operational skill and validators.
 
 ## Distilled and standing sources
 
@@ -13,7 +13,7 @@ Every rule in `PRINCIPLES.md` traces to a row here. Principles are distilled and
 | [WCAG 2.2 Understanding Status Messages](https://www.w3.org/WAI/WCAG22/Understanding/status-messages.html) | official criterion guidance | `[WAI-STATUS]` | status-message boundary and context-change guards, §35 | **Verified; no conformance claim** |
 | [React State as a Snapshot](https://react.dev/learn/state-as-a-snapshot) | framework documentation | `[REACT-SNAPSHOT]` | submitted versus later render state mechanism, §35 | **Verified; not a universal defect rule** |
 | Maintainer synthetic component/dashboard evaluations | operated field evidence, private target artifacts excluded from distribution | `[FIELD-STATE-PROBES]` | paired state-integrity probes, §35 and references/state-integrity.md | **Procedure hypothesis; not independent user research or detector efficacy evidence** |
-| Kole Jain - YouTube channel | ~50 videos, transcripts | `[video_id t]` | PRINCIPLES §1-20 (~120 rules) | **Distilled** |
+| Historical founding video corpus; creator assignments unverified | 41 missing transcripts | `[retired attribution: video_id t]` | PRINCIPLES §1–20; hypotheses only | **Attribution retired; no authority or recovered-evidence claim** |
 | Steven Haney (Paper) - Y Combinator *Design Review*, 2026-08-07 | interview transcript | `[P06RgnUKX_I]` | claimed AI-tell rules, typography-first fixes, expert-rules-as-moat | **Coverage claim withdrawn 2026-08-20** - no citation for this id exists in PRINCIPLES.md or SKILL.md and no transcript survives; re-queued in [SOURCE_LEDGER.md](SOURCE_LEDGER.md) |
 | Nielsen Norman Group - 10 usability heuristics | published heuristics | `[NN/g #n]` | product-layer floor (skill §C4/§C3.15) | **Distilled** |
 | Wathan & Schoger - *Refactoring UI* | book (principles only) | `[RUI]` | color/hierarchy/shadow/label rules | **Distilled** |

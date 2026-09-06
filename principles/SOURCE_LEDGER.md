@@ -18,6 +18,7 @@ This file answers *which specific videos entered, and did any rule come out*.
 | `queued` | Identified, not yet fetched | No citation required |
 | `ingested` | Transcript pulled, **not yet distilled** | **FAILS** until ≥1 citation exists |
 | `distilled` | ≥1 `[video_id t]` citation in PRINCIPLES.md | Passes |
+| `retired` | Attribution withdrawn; historical markers may remain, active citations must not | **FAILS** if cited as active evidence |
 | `rejected` | Reviewed, produced no admissible rule | No citation required; keep the row so it is never re-ingested |
 
 `ingested` is deliberately a failing state. A source that sits in a folder
@@ -38,61 +39,53 @@ an unverifiable citation and raises `EVIDENCE_LOST`.
 |---|---|---|---|---|
 | `RCneB_MQ7qs` | Kole Jain | queued | none retained | "The one thing vibe coding CAN'T fix about your website" — supplied by Zach 2026-08-20. Founding-source creator; admission gates already satisfied by SOURCES.md row 1. Expected landing zone §7 / §19 (vibe-code tells) and §8 (landing-page ladder). |
 
-## Founding corpus — Kole Jain (evidence lost)
+## Retired founding attribution — creator assignments unverified
 
-Cited across PRINCIPLES §1–20 (~120 rules). **No transcript for any of these
-survives in `/transcripts/`.** The citations are almost certainly accurate — they
-carry specific timestamps and were written against real material — but they are
-no longer auditable, and no rule sourced here can currently be re-verified,
-corrected, or defended against a challenge. Recovering them is a re-sweep of
-`https://www.youtube.com/@KoleJain/videos`.
-
-Attribution below is inherited from `SOURCES.md` row 1 (which assigns §1–20 to
-Kole Jain) and has not been individually verified per id.
+Attribution for these 41 sources is withdrawn. No local transcript survives; individual creator assignments and timestamp accuracy are unverified. Historical markers remain in PRINCIPLES for recovery, but cannot support a finding or prescription. This retirement resolves the unsupported attribution; it does not recover evidence or validate the associated hypotheses.
 
 | video_id | creator | status | evidence | notes |
 |---|---|---|---|---|
-| `Ksx9C2-3yMo` | Kole Jain | distilled | none retained | §1–2 data-driven form, progressive disclosure |
-| `B7k5rOgmOGY` | Kole Jain | distilled | none retained | §1–3 data UI, invisible UI |
-| `EcbgbKtOELY` | Kole Jain | distilled | none retained | high-frequency source across §3–13 |
-| `EOcY3hPMQkk` | Kole Jain | distilled | none retained | §6 color |
-| `PDcQJOPby1k` | Kole Jain | distilled | none retained | §7 vibe-coded tells, §8 universal tells |
-| `eMMiLeo_UGI` | Kole Jain | distilled | none retained | §8 four-levels landing-page ladder (bare citation, no timestamp) |
-| `AH_ugxmLeUM` | Kole Jain | distilled | none retained | §9–17 spanning source |
-| `7sUUzOCv47U` | Kole Jain | distilled | none retained | §10 typography numbers |
-| `c1TvOcKdBVE` | Kole Jain | distilled | none retained | §10–14 numbers and components |
-| `Lp6ey4AyDzA` | Kole Jain | distilled | none retained | §10–15 spanning source |
-| `9WVt1CelBfg` | Kole Jain | distilled | none retained | §10–11 |
-| `V3Omp1hm0Sg` | Kole Jain | distilled | none retained | §10–18 |
-| `gKM6b2EnW1k` | Kole Jain | distilled | none retained | §12–16 components and charts |
-| `BvbFPzLjWcU` | Kole Jain | distilled | none retained | §12, §21 |
-| `SfX43uIubj4` | Kole Jain | distilled | none retained | §12, §18, §20–22 |
-| `HE4rLEQpiXY` | Kole Jain | distilled | none retained | §12, §17 |
-| `66oOi9OLMCw` | Kole Jain | distilled | none retained | §13 components |
-| `Vy0KKvZJRH8` | Kole Jain | distilled | none retained | §13, §16 |
-| `6CC8lLnqa28` | Kole Jain | distilled | none retained | §13, §17 |
-| `NtZeYmTMuo4` | Kole Jain | distilled | none retained | §13, §17 |
-| `Yr2uIcFZDDQ` | Kole Jain | distilled | none retained | §14–15 charts, mobile, §21 |
-| `Gfsd8NNuD9g` | Kole Jain | distilled | none retained | §14, §16 |
-| `pGYLZyBE32o` | Kole Jain | distilled | none retained | §14 charts |
-| `P2ksReDwWkE` | Kole Jain | distilled | none retained | §14, §18 |
-| `14h1VnkQvIc` | Kole Jain | distilled | none retained | §14, §16–17 |
-| `goWOAFqJHpA` | Kole Jain | distilled | none retained | §16 motion, §20 |
-| `ixUq4HM4FNg` | Kole Jain | distilled | none retained | §16 motion |
-| `ld1zhQMXxXU` | Kole Jain | distilled | none retained | §17 section library |
-| `d4MF6pdAZNw` | Kole Jain | distilled | none retained | §17 section library |
-| `nl8OFGdx75w` | Kole Jain | distilled | none retained | §17 section library |
-| `ZsP20PN14O0` | Kole Jain | distilled | none retained | §17 section library |
-| `tNMAFjzapOk` | Kole Jain | distilled | none retained | §17 section library |
-| `VPeTgU7la34` | Kole Jain | distilled | none retained | §18 AI-product UI patterns |
-| `A_Ozpb0XDuw` | Kole Jain | distilled | none retained | §17 |
-| `EHwZzWd-OnQ` | Kole Jain | distilled | none retained | §18 |
-| `ulSOdTgoGeY` | Kole Jain | distilled | none retained | §18 |
-| `If7iCPDy2vk` | Kole Jain | distilled | none retained | §19 vibe-code tells expanded |
-| `xHD01_Onac0` | Kole Jain | distilled | none retained | §20 engagement mechanics |
-| `5JxUJ1fuyO8` | Kole Jain | distilled | none retained | §20 |
-| `jSxxAFxjxbU` | Kole Jain | distilled | none retained | §20 |
-| `BUDipdbKK7Y` | Kole Jain | distilled | none retained | §20 |
+| `Ksx9C2-3yMo` | Kole Jain | retired | none retained | §1–2 data-driven form, progressive disclosure |
+| `B7k5rOgmOGY` | Kole Jain | retired | none retained | §1–3 data UI, invisible UI |
+| `EcbgbKtOELY` | Kole Jain | retired | none retained | high-frequency source across §3–13 |
+| `EOcY3hPMQkk` | Kole Jain | retired | none retained | §6 color |
+| `PDcQJOPby1k` | Kole Jain | retired | none retained | §7 vibe-coded tells, §8 universal tells |
+| `eMMiLeo_UGI` | Kole Jain | retired | none retained | §8 four-levels landing-page ladder (bare citation, no timestamp) |
+| `AH_ugxmLeUM` | Kole Jain | retired | none retained | §9–17 spanning source |
+| `7sUUzOCv47U` | Kole Jain | retired | none retained | §10 typography numbers |
+| `c1TvOcKdBVE` | Kole Jain | retired | none retained | §10–14 numbers and components |
+| `Lp6ey4AyDzA` | Kole Jain | retired | none retained | §10–15 spanning source |
+| `9WVt1CelBfg` | Kole Jain | retired | none retained | §10–11 |
+| `V3Omp1hm0Sg` | Kole Jain | retired | none retained | §10–18 |
+| `gKM6b2EnW1k` | Kole Jain | retired | none retained | §12–16 components and charts |
+| `BvbFPzLjWcU` | Kole Jain | retired | none retained | §12, §21 |
+| `SfX43uIubj4` | Kole Jain | retired | none retained | §12, §18, §20–22 |
+| `HE4rLEQpiXY` | Kole Jain | retired | none retained | §12, §17 |
+| `66oOi9OLMCw` | Kole Jain | retired | none retained | §13 components |
+| `Vy0KKvZJRH8` | Kole Jain | retired | none retained | §13, §16 |
+| `6CC8lLnqa28` | Kole Jain | retired | none retained | §13, §17 |
+| `NtZeYmTMuo4` | Kole Jain | retired | none retained | §13, §17 |
+| `Yr2uIcFZDDQ` | Kole Jain | retired | none retained | §14–15 charts, mobile, §21 |
+| `Gfsd8NNuD9g` | Kole Jain | retired | none retained | §14, §16 |
+| `pGYLZyBE32o` | Kole Jain | retired | none retained | §14 charts |
+| `P2ksReDwWkE` | Kole Jain | retired | none retained | §14, §18 |
+| `14h1VnkQvIc` | Kole Jain | retired | none retained | §14, §16–17 |
+| `goWOAFqJHpA` | Kole Jain | retired | none retained | §16 motion, §20 |
+| `ixUq4HM4FNg` | Kole Jain | retired | none retained | §16 motion |
+| `ld1zhQMXxXU` | Kole Jain | retired | none retained | §17 section library |
+| `d4MF6pdAZNw` | Kole Jain | retired | none retained | §17 section library |
+| `nl8OFGdx75w` | Kole Jain | retired | none retained | §17 section library |
+| `ZsP20PN14O0` | Kole Jain | retired | none retained | §17 section library |
+| `tNMAFjzapOk` | Kole Jain | retired | none retained | §17 section library |
+| `VPeTgU7la34` | Kole Jain | retired | none retained | §18 AI-product UI patterns |
+| `A_Ozpb0XDuw` | Kole Jain | retired | none retained | §17 |
+| `EHwZzWd-OnQ` | Kole Jain | retired | none retained | §18 |
+| `ulSOdTgoGeY` | Kole Jain | retired | none retained | §18 |
+| `If7iCPDy2vk` | Kole Jain | retired | none retained | §19 vibe-code tells expanded |
+| `xHD01_Onac0` | Kole Jain | retired | none retained | §20 engagement mechanics |
+| `5JxUJ1fuyO8` | Kole Jain | retired | none retained | §20 |
+| `jSxxAFxjxbU` | Kole Jain | retired | none retained | §20 |
+| `BUDipdbKK7Y` | Kole Jain | retired | none retained | §20 |
 
 ## Pilot and targeted corpus (evidence retained)
 

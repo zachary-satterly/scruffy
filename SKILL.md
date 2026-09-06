@@ -144,6 +144,7 @@ Ground the ladder before climbing it: when a design-reference search capability 
 - A visual resemblance is not proof of authorship.
 - Logic-only claims are unverified until executed. Prose describing a matching, parsing, or normalization rule is a hypothesis about that rule's behavior, not evidence of it.
 - A fixture invented by the auditor proves only that the rule is self-consistent. Trace cases to real data, a real export format, or a documented real-world case.
+- Retired attributions are history, not authority. Verify the task consequence and applicable criterion independently before prescribing repairs.
 - An internal standard is not authoritative because it is written down. Confirm it is current before citing it; where two internal standards conflict, that conflict is a finding.
 - Repetition is not automatically bad; repeated patterns may be valid system primitives.
 - Missing animation, gradients, illustrations, or unusual layouts is not a defect.
