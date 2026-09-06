@@ -83,6 +83,12 @@ runs through your agent’s existing page-evaluation capability. It records visi
 controls, text styles, geometry and local timing samples without reading form values
 or browser storage. Task operation and screenshots remain explicit host steps.
 
+For repeatable browser regressions, use the optional [Playwright plan runner](references/browser-checks.md).
+It reuses an explicitly supplied dependency, preserves screenshots and traces, and
+fails when a declared outcome is not observed. Saved plans can run as command
+acceptance checks through the existing fix verifier. No browser installation is
+performed automatically.
+
 ## Upgrade to 4.0.0
 
 This release changes command execution defaults. Legacy shell checks need
@@ -216,6 +222,8 @@ python3 mop/scripts/mop_run.py <bundle-dir> --authorized --out <bundle-dir>/repa
 ```
 
 The audit dashboard puts findings and decisions before the detailed review method. Filters affect active findings and enhancements; strengths and closed history remain visible. Each edit reports whether it saved in this browser, and a detected change from another tab stops the save rather than replacing that value. Download decisions for a portable copy.
+
+Feedback buttons distinguish a problem, preference or question in the existing developer note. Select a screenshot point to attach percentage coordinates; keyboard activation selects its center. These notes preserve decision exports and do not approve a repair. Evidence fragments reopen their disclosure on direct navigation and reload.
 
 The **Developer handoff** section lists approved active work and previews the exact instructions before **Copy AI handoff** copies them. The handoff includes the target, approved item IDs, `scripts/verify_fixes.py --execute`, and the absolute bundle directory for `verification.json`. Copying does not start a repair. **Undo last edit** restores a decision or note while retaining decision history; imports can also be undone during the session. [`references/fix-loop.md`](references/fix-loop.md) governs implementation; [`references/dashboard-ux.md`](references/dashboard-ux.md) documents the interface and its verification boundaries.
 

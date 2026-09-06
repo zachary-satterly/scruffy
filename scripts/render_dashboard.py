@@ -177,7 +177,10 @@ def decision_control(item: dict[str, Any], decision: dict[str, Any] | None, labe
     return f"""
       <div class="decision-row">
         <label>Decision<select aria-label="Decision for {control_context}" data-decision-for="{item_id}">{options}</select></label>
-        <label>Note for the developer<input aria-label="Note for the developer for {control_context}" data-note-for="{item_id}" value="{esc(note)}"></label>
+        <label>Note for the developer<textarea rows="3" aria-label="Note for the developer for {control_context}" data-note-for="{item_id}">{esc(note)}</textarea></label>
+        <div class="feedback-intents" role="group" aria-label="Feedback for {control_context}">
+          <span>Add to your note:</span><button type="button" data-feedback-for="{item_id}" data-feedback-intent="Problem">Problem</button><button type="button" data-feedback-for="{item_id}" data-feedback-intent="Preference">Preference</button><button type="button" data-feedback-for="{item_id}" data-feedback-intent="Question">Question</button>
+        </div>
         <p id="save-{item_id}" class="decision-feedback" role="status"></p>
       </div>"""
 
@@ -211,6 +214,10 @@ def evidence_html(
             evidence_assets=evidence_assets,
         )
         if figure:
+            if item.get("kind") in {"finding", "enhancement"} and item.get("status") in {"open", "needs-verification"}:
+                label = esc(str(asset.get("caption") or asset.get("description") or "Evidence image"))
+                figure = figure.replace('<div class="evidence-image">', f'<button type="button" class="evidence-image evidence-target" data-comment-for="{esc(item["id"])}" data-comment-label="{label}" aria-label="Comment on screenshot: {label}">', 1).replace('</div><figcaption', '</button><figcaption', 1)
+                figure = figure.replace('</figcaption>', '<p class="quiet">Select a point to add its location to your note. Keyboard activation selects the center.</p></figcaption>', 1)
             rendered.append(figure)
     return '<div class="evidence-grid">' + "".join(rendered) + "</div>" if rendered else ""
 
@@ -603,10 +610,14 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
     .cat-chip{{padding:5px 9px;border-radius:6px;border:1px solid var(--rule);color:var(--ink3);font:800 .64rem/1 Arial,sans-serif;letter-spacing:.08em;text-transform:uppercase}}
     .decision-row{{display:grid;grid-template-columns:170px 1fr;gap:11px;margin-top:19px;padding:15px 16px;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);box-shadow:var(--shadow)}}
     .decision-row>*{{min-width:0}}
+    .decision-row textarea{{resize:vertical;font:inherit;line-height:1.5}}
+    .feedback-intents{{grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.82rem}}
+    .feedback-intents button{{min-height:44px;padding:7px 12px;background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-radius:var(--radius);cursor:pointer}}
+    .evidence-target{{display:block;width:100%;padding:0;border:0;cursor:crosshair;text-align:left;color:inherit}}
     .decision-feedback{{grid-column:1/-1;margin:0;font-size:.82rem;color:var(--ink2)}}
     .decision-feedback:empty{{display:none}} .decision-feedback[data-tone="error"]{{color:var(--critical)}}
     .decision-row label{{color:var(--ink3);font:700 .72rem/1.3 Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase}}
-    .decision-row select,.decision-row input{{width:100%;margin-top:5px;padding:9px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius)}}
+    .decision-row select,.decision-row textarea{{width:100%;margin-top:5px;padding:9px;color:var(--ink);background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius)}}
     .evidence-grid{{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px;margin:18px 0}}
     .evidence-grid>*{{min-width:0}}
     figure{{margin:0;min-width:0;background:var(--surface);border:1px solid var(--rule);border-radius:var(--radius);padding:8px 8px 12px;box-shadow:var(--shadow)}}
@@ -785,6 +796,21 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
     document.querySelectorAll('[data-decision-for]').forEach(control=>control.addEventListener('change',()=>{{const row=rowFor(control.dataset.decisionFor);if(!row||!['open','needs-verification'].includes(decisionItems.get(row.item_id)?.status)||!choices.has(control.value))return;remember();row.history=row.history||[];row.history.push({{decision:row.decision,note:row.note,updated_at:row.updated_at}});row.decision=control.value;row.updated_at=new Date().toISOString();persist(row.item_id);refreshReview()}}));
     document.querySelectorAll('[data-note-for]').forEach(control=>control.addEventListener('input',()=>{{const row=rowFor(control.dataset.noteFor);if(!row||!['open','needs-verification'].includes(decisionItems.get(row.item_id)?.status))return;remember(`note:${{row.item_id}}`);row.note=control.value;row.updated_at=new Date().toISOString();persist(row.item_id);refreshReview()}}));
     document.querySelectorAll('[data-note-for]').forEach(control=>control.addEventListener('focus',()=>{{lastEditKey=null}}));
+    const addFeedback=(id,prefix)=>{{
+      const row=rowFor(id);
+      if(!row||!['open','needs-verification'].includes(decisionItems.get(id)?.status))return;
+      remember();row.note=(row.note?row.note+'\\n':'')+prefix;row.updated_at=new Date().toISOString();
+      hydrate();persist(id);refreshReview();
+      const control=Array.from(document.querySelectorAll('[data-note-for]')).find(el=>el.dataset.noteFor===id);
+      if(control){{control.focus();control.setSelectionRange(control.value.length,control.value.length)}}
+    }};
+    document.querySelectorAll('[data-feedback-for]').forEach(button=>button.addEventListener('click',()=>addFeedback(button.dataset.feedbackFor,button.dataset.feedbackIntent+': ')));
+    document.querySelectorAll('[data-comment-for]').forEach(button=>button.addEventListener('click',event=>{{
+      const box=button.getBoundingClientRect();
+      const x=event.detail===0?50:Math.round(Math.max(0,Math.min(100,(event.clientX-box.left)/box.width*100)));
+      const y=event.detail===0?50:Math.round(Math.max(0,Math.min(100,(event.clientY-box.top)/box.height*100)));
+      addFeedback(button.dataset.commentFor,`${{button.dataset.commentLabel}} (${{x}}%, ${{y}}%): `);
+    }}));
     const download=(name,value)=>{{const blob=new Blob([JSON.stringify(value,null,2)],{{type:'application/json'}});const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=name;link.click();URL.revokeObjectURL(link.href)}};
     document.getElementById('download-findings').addEventListener('click',()=>download(`${{registry.audit_id}}-findings.json`,registry));
     document.getElementById('download-decisions').addEventListener('click',()=>download(`${{registry.audit_id}}-decisions.json`,state));
@@ -845,6 +871,13 @@ def render(registry: dict[str, Any], context: dict[str, Any], decision_doc: dict
     document.querySelectorAll('[data-filter]').forEach(button=>button.addEventListener('click',()=>filterItems(button.dataset.filter)));
     // Fragment navigation opens the report context without hiding any evidence.
     document.querySelectorAll('a[href="#review-context"]').forEach(link=>link.addEventListener('click',()=>{{document.getElementById('review-context').open=true}}));
+    const revealFragment=()=>{{
+      let id;try{{id=decodeURIComponent(window.location?.hash?.slice(1)||'')}}catch{{return}}
+      if(!id)return;
+      for(let target=document.getElementById(id);target;target=target.parentElement){{if(target.tagName==='DETAILS')target.open=true}}
+    }};
+    window.addEventListener('hashchange',revealFragment);
+    revealFragment();
     filterItems('all');
     refreshReview();
     hydrate();

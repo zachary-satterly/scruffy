@@ -75,8 +75,8 @@ outcome in an executable regression when tooling permits. Record environment,
 fixture and source revision, and retain failed attempts. A skipped, weakened or
 self-healed assertion cannot establish repair; a retry pass must disclose the
 initial failure. Where execution is unavailable, retain a manual acceptance check
-and mark it not run. This is a verification procedure, not a claim that Scruffy
-ships a browser runner or visual-baseline service.
+and mark it not run. Use [browser-checks.md](browser-checks.md) for the optional standalone runner.
+It executes explicit plans; it is not a visual-baseline service.
 
 ## Source and confidence
 

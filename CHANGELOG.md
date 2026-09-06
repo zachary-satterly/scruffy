@@ -4,6 +4,13 @@ All notable changes to the public Scruffy skill, formerly Anti-Slop, are documen
 
 ## Unreleased
 
+- Added an optional Playwright plan runner with explicit tool reuse, immutable
+  output directories, outcome assertions and hashed browser evidence. Browser
+  regression plans cover evidence deep links and anchored feedback.
+- Fixed evidence sections remaining collapsed on direct fragment navigation or
+  reload. Added contextual Problem/Preference/Question notes and keyboard/pointer
+  screenshot-location comments while preserving existing decision exports.
+
 - Adopted fluid-interface and human-control procedures: interruption, spatial
   continuity, reduced-motion operation, partial correction and dismissal, with
   explicit healthy counterexamples. Added primary-source provenance in §36,

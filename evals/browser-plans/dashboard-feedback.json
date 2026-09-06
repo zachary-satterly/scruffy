@@ -1,0 +1,87 @@
+{
+  "version": 1,
+  "name": "Anchored feedback preserves notes and separate decisions",
+  "viewport": {
+    "width": 375,
+    "height": 812
+  },
+  "reducedMotion": "reduce",
+  "steps": [
+    {
+      "action": "fill",
+      "selector": "[data-note-for=\"AS-01\"]",
+      "value": "Keep labels."
+    },
+    {
+      "action": "click",
+      "selector": "[data-feedback-for=\"AS-01\"][data-feedback-intent=\"Preference\"]"
+    },
+    {
+      "action": "expect",
+      "selector": "[data-note-for=\"AS-01\"]",
+      "check": "focused"
+    },
+    {
+      "action": "expect",
+      "selector": "[data-note-for=\"AS-01\"]",
+      "check": "value",
+      "value": "Keep labels.\nPreference: "
+    },
+    {
+      "action": "press",
+      "selector": "[data-comment-for=\"AS-01\"]",
+      "value": "Enter"
+    },
+    {
+      "action": "expect",
+      "selector": "[data-note-for=\"AS-01\"]",
+      "check": "value",
+      "value": "Keep labels.\nPreference: \nSynthetic panel (50%, 50%): "
+    },
+    {
+      "action": "select",
+      "selector": "[data-decision-for=\"AS-01\"]",
+      "value": "approve"
+    },
+    {
+      "action": "select",
+      "selector": "[data-decision-for=\"AS-02\"]",
+      "value": "reject"
+    },
+    {
+      "action": "reload"
+    },
+    {
+      "action": "expect",
+      "selector": "[data-note-for=\"AS-01\"]",
+      "check": "value",
+      "value": "Keep labels.\nPreference: \nSynthetic panel (50%, 50%): "
+    },
+    {
+      "action": "expect",
+      "selector": "[data-decision-for=\"AS-01\"]",
+      "check": "value",
+      "value": "approve"
+    },
+    {
+      "action": "expect",
+      "selector": "[data-decision-for=\"AS-02\"]",
+      "check": "value",
+      "value": "reject"
+    },
+    {
+      "action": "click",
+      "selector": "[data-comment-for=\"AS-01\"]",
+      "position": {
+        "x": 25,
+        "y": 75
+      }
+    },
+    {
+      "action": "expect",
+      "selector": "[data-note-for=\"AS-01\"]",
+      "check": "value",
+      "value": "Keep labels.\nPreference: \nSynthetic panel (50%, 50%): \nSynthetic panel (25%, 75%): "
+    }
+  ]
+}

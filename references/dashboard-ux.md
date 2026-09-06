@@ -151,3 +151,21 @@ paint, LCP and CLS. These are single local Chromium samples, not field Core Web
 Vitals, interaction-latency coverage, a performance comparison or full accessibility
 conformance. Installed runner availability removes the local measurement-tooling
 blocker; human assistive-technology and usability checks remain open.
+
+
+## Anchored feedback and persistent browser checks
+
+Problem, Preference and Question actions append to the existing developer note
+without changing the decision. Notes support multiple lines. Selecting a point
+on attached evidence adds its caption and percentage coordinates; keyboard
+activation uses the documented center and moves focus to the note. This is
+screenshot-relative feedback, not a live DOM inspector or arbitrary keyboard
+point picker. Resolved findings expose no comment controls. Notes remain in the
+existing decisions export and handoff; no new schema fields are introduced.
+
+Direct fragments and hash changes open enclosing disclosures, including the
+Scope & evidence section. The default unlinked document remains collapsed.
+The optional browser runner preserves the corresponding navigation regression,
+plus note/decision persistence and keyboard/pointer evidence-comment cases, in
+`evals/browser-plans/`. Browser tests use public synthetic data. Human acceptance
+and full assistive-technology evaluation remain open.

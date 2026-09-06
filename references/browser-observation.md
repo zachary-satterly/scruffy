@@ -25,6 +25,13 @@ they do not establish field Core Web Vitals or human assistive-technology accept
 An unavailable branded connector is a missing route, not proof that equivalent
 authorized instrumentation is impossible.
 
+## Optional standalone runner
+
+When standalone execution is authorized, use the persistent JSON-plan runner in
+[browser-checks.md](browser-checks.md). It reuses an explicit Playwright package and
+records operated outcomes, screenshots and a trace. Discovery remains metadata-only;
+run receipts establish only the checks actually performed.
+
 ## Host collector
 
 Supported path: an agent with a live browser, read-only page evaluation, and an
