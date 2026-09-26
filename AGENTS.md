@@ -34,7 +34,7 @@ diagnoses, or proposed fixes is not blind.
 
 | Concern | Canonical source | Generated or runtime projection |
 |---|---|---|
-| Audit workflow and trigger | `SKILL.md` | `skills/scruffy/SKILL.md` discovery adapter |
+| State/control/recovery workflow and trigger | `SKILL.md` | `skills/scruffy/SKILL.md` discovery adapter |
 | Layers, categories, facets, labels, proof rules | `schema/taxonomy.json` | `references/taxonomy.md` and the README taxonomy block |
 | Modes, authority, capabilities, evidence, editorial receipts | `schema/audit-contract.json` | `references/audit-contract.md` and the README modes block |
 | Detailed audit protocols | `references/*.md` | Loaded progressively from `SKILL.md` |
@@ -45,7 +45,9 @@ diagnoses, or proposed fixes is not blind.
 | Claude distribution | `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` | Claude plugin cache after installation |
 | Codex metadata | `agents/openai.yaml` | Codex skill discovery UI |
 
-Root `SKILL.md` is the sole runtime instruction source. Never add audit rules to
+Root `SKILL.md` is the sole runtime instruction source and routes explicit legacy
+bundle work to `LEGACY_AUDIT.md`. General audit modules are compatibility support,
+not default coverage. Never add audit rules to
 `skills/scruffy/SKILL.md`; regenerate that adapter instead.
 
 ## DRY edit routes

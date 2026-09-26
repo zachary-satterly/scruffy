@@ -30,9 +30,14 @@ contain page content. Execution uses a fresh context, not your authenticated
 browser. It does not reset server state or form a security/network sandbox.
 
 The output directory must not exist. Receipts are atomically published before
-setup and after each step. The run records plan/runner hashes, local target hash
+setup and after each step. A blocked receipt names the stage and a remedy; for
+dependency, launch and navigation failures it also keeps the first line of the
+underlying error as `detail` (for example the missing Chromium executable path),
+so a Playwright/browser version mismatch is diagnosable from the receipt alone. The run records plan/runner hashes, local target hash
 or asserted URL revision, browser/package/runtime versions, profile, individual
-step outcomes and hashed screenshots/trace. A copy of the exact plan is retained.
+step outcomes and hashed screenshots/trace. A failed outcome assertion retains its
+expected and last observed value (strings truncated at 240 characters, with an
+explicit flag). These values are local test evidence; use disposable test data. A copy of the exact plan is retained.
 Only HTTP requests to the target origin are allowed; blocked requests are counted
 and prevent a clean pass. WebSocket and browser-internal traffic are not a claimed
 network boundary. Service workers and popup pages are disabled. Limited console
@@ -50,9 +55,44 @@ that must each resolve exactly once before plan actions; a mismatch is blocked. 
 - `fill`, `press`, `select`: selector and string value.
 - `reload`: no additional fields.
 - `wait`: ms, at most 3000, for a documented timing condition, never to hide failure.
-- `expect`: selector and check; `visible`, `hidden`, `focused`; or `text`, `value`,
+- `expect`: selector and check; `visible`, `hidden`, `focused`, `enabled`, `disabled`; or `text`, `value`,
   `attribute` with an exact string value (attribute also requires its name); or
   `count` with an integer value. Text comparison trims outer whitespace only.
+  An assertion polls for up to five seconds until the expected state appears, so it
+  proves that a state is eventually reached, not that it holds now. Add
+  `"immediate": true` to observe once, without waiting: use it right after a
+  polled assertion has established a claim (for example, status reads “complete”)
+  to check whether the promised artifact already exists at that moment. A polled
+  assertion cannot detect a premature success claim; an immediate one can.
+- `hold_response`: id, path, method. Hold fetch/XHR replies for an exact path on the
+  target origin, after this step. Unique id, no query/wildcard/host; GET/POST/PUT/
+  PATCH/DELETE. Matching requests do not reach the server. At most eight gates and
+  eight requests per gate; unrelated methods fall through.
+- `expect_held`: id and count (1–8). Wait for exactly that many intercepted requests
+  so a missing or duplicate activation cannot silently pass.
+- `fulfill_response`: id, zero-based request index, HTTP status and body (a JSON
+  string). Release that request once; indices retain arrival order. Responses are
+  `application/json`; there are no credentials, header overrides or executable
+  response scripts. Receipt metadata records counts/order, not request bodies.
+
+These gates require a disposable app-owned test target. They simulate responses;
+they do not prove backend completion, rollback or remote cancellation. The plan
+must still include a visible outcome assertion, not just an intercepted request.
+Wait for an app-owned settled marker/event before asserting a late reply had no
+effect. A fixed sleep or immediate screenshot can miss the callback. Outstanding
+requests may be intentional when checking a pending state; the receipt records
+which replies were fulfilled and browser shutdown aborts those still held.
+
+Try a bounded state/control/recovery check without authoring a harness:
+
+```sh
+python3 scripts/check_flow.py --plan evals/browser-plans/latest-result.json --target-file examples/async-workbench.html --tool-root /path/to/node_modules --channel chrome --output /absolute/new-run --execute
+```
+
+`dismiss-late-result.json` and `preview-recovery.json` operate the same disposable
+workbench. These are public demonstrations, not hidden accuracy benchmarks. Adapt
+selectors and expected outcomes from the inspected target contract; fixture values
+are not universal app requirements. Reuse the unchanged plan after a repair.
 
 Playwright CSS locators are strict for single-element operations. Unknown steps,
 fields, assertion types and plans without outcome checks are refused. There is no

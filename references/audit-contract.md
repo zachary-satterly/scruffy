@@ -4,6 +4,8 @@
 
 This contract turns mode selection, source-write authority, capability coverage, evidence receipts, and editorial review into data that validators can enforce.
 
+The default skill checks state, control or recovery in one user flow and returns a concise evidence report. It does not create a schema-2.1 audit bundle. The modes and full artifact contract below apply only to explicit legacy audits or continuation of existing bundles.
+
 ## Run modes
 
 | Mode | Repository writes | Live demonstration | Contract |

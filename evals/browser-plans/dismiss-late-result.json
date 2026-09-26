@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "name": "dismiss-late-result",
+  "viewport": {
+    "width": 1100,
+    "height": 850
+  },
+  "reducedMotion": "reduce",
+  "preflight": [
+    "#notes",
+    "#subject",
+    "#run",
+    "#dismiss",
+    "#preview"
+  ],
+  "steps": [
+    {
+      "action": "hold_response",
+      "id": "preview",
+      "path": "/api/preview",
+      "method": "POST"
+    },
+    {
+      "action": "click",
+      "selector": "#run"
+    },
+    {
+      "action": "expect_held",
+      "id": "preview",
+      "count": 1
+    },
+    {
+      "action": "click",
+      "selector": "#dismiss"
+    },
+    {
+      "action": "fulfill_response",
+      "id": "preview",
+      "request": 0,
+      "status": 200,
+      "body": "{\"text\": \"Unwanted preview\"}"
+    },
+    {
+      "action": "expect",
+      "selector": "#settled",
+      "check": "text",
+      "value": "1"
+    },
+    {
+      "action": "expect",
+      "selector": "#preview",
+      "check": "text",
+      "value": "No preview"
+    },
+    {
+      "action": "expect",
+      "selector": "#status",
+      "check": "text",
+      "value": "Preview dismissed; remote cancellation is not claimed"
+    },
+    {
+      "action": "expect",
+      "selector": "#notes",
+      "check": "value",
+      "value": "Approved introduction"
+    }
+  ]
+}

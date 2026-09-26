@@ -1,6 +1,6 @@
 # Contributing
 
-Scruffy is evidence-first. Contributions should make the method more accurate, portable, or falsifiable—not merely add more disliked styles to a blacklist.
+Scruffy verifies interface state, user control and recovery. Contributions should improve observed outcomes, reproducibility, setup, or the accuracy of this bounded workflow. General audit categories and design generation are compatibility scope, not expansion priorities.
 
 ## Before opening a change
 
@@ -13,7 +13,7 @@ the same contract through `CLAUDE.md`; there is no second maintenance method.
 3. Separate an observable predicate from personal taste. A new negative rule needs user/task impact, a way to verify it, and a false-positive guard.
 4. Keep research provenance intact. Distill and attribute sources; do not reproduce transcripts or copyrighted source text.
 
-## Research contributions
+## Legacy research contributions
 
 **Using scruffy does not require the corpus.** Transcripts are build-time input,
 not a runtime dependency: the plugin ships the distilled, cited principles and
@@ -45,7 +45,7 @@ Promotional tool demonstrations, trend galleries, and uncited aesthetic claims m
 
 ## Runtime changes
 
-- Keep `SKILL.md` below 500 lines and the repository’s conservative 4,000-word proxy.
+- Keep `SKILL.md` below 1,200 words; keep the default flow report concise.
 - Put detailed protocols in one-level `references/` files and link them directly from `SKILL.md`.
 - Do not require a named agent, browser driver, framework, package manager, OS path, or proprietary service.
 - Capability-dependent steps need an explicit fallback and a **not run** state.
@@ -58,7 +58,7 @@ Promotional tool demonstrations, trend galleries, and uncited aesthetic claims m
 
 ## Evaluation fixtures
 
-Update `evals/triggers.json` when the skill description changes. Positive cases should cover natural-language requests and explicit invocation. Negative cases should protect against security-only, backend-only, image-generation, and unrelated research tasks.
+Update `evals/triggers.json` when the skill description changes. Positive cases should cover natural-language requests and explicit invocation. Negative cases should protect against generic design, editorial, accessibility, security, performance, agent-architecture and routine-development requests. Use `flow_check` for the focused profile; reserve audit modes for explicit legacy bundles.
 
 Changes to application coverage must update `references/archetypes.md` and `evals/archetypes.json`. Every archetype needs concrete task probes; a named category without observable probes is not coverage.
 
@@ -94,7 +94,7 @@ For a behavioral change, also run the skill against a real or reproducible inter
 - Capabilities available and checks not run
 - Representative tasks
 - Verified findings and cleared suspicions
-- Severity and confidence
+- Expected versus observed outcomes and evidence boundaries
 - Regressions after any implementation
 
 ## Pull requests

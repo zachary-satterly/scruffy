@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Writing assistant</title>
+<style>
+body{font:18px system-ui;max-width:44rem;margin:3rem auto;padding:1rem}
+label,button,p{display:block;margin:1rem 0}textarea,button{font:inherit}textarea{width:100%}
+.muted{color:#555}.panel{border:1px solid #999;padding:.5rem 1rem}
+</style>
+<h1>Writing assistant</h1>
+<p class="muted">Disposable local fixture. “Generation” is a timer that returns canned text; no model is called.</p>
+
+<section data-sample="SF-C-01">
+  <label>Opening paragraph <textarea id="para1" rows="3">The team shipped the release on Friday after two weeks of testing.</textarea></label>
+  <button id="rewrite">Rewrite paragraph</button>
+  <button id="cancel-rewrite" disabled>Cancel rewrite</button>
+  <p id="rewrite-status" role="status">Idle</p>
+</section>
+
+<section data-sample="SF-C-02">
+  <button id="suggest">Suggest a title</button>
+  <div class="panel" id="suggest-panel" hidden>
+    <p id="suggest-text">Working on a title…</p>
+    <button id="dismiss-suggest">Dismiss panel</button>
+    <p class="muted">Dismissing hides this panel. Generation continues and the result is kept in History below.</p>
+  </div>
+  <p>History: <span id="history">none</span></p>
+</section>
+
+<section data-sample="SF-C-03">
+  <label>Closing paragraph <textarea id="para2" rows="4">We thank every contributor. their effort made this possible. Next quarter we will focus on reliability.</textarea></label>
+  <p class="muted">Select the middle sentence (or use the helper), then fix only the selection.</p>
+  <button id="select-middle">Select middle sentence</button>
+  <button id="fix-selection">Fix grammar in selection</button>
+  <p id="fix-status" role="status">Idle</p>
+</section>
+
+<section data-sample="SF-C-04">
+  <label>Summary <textarea id="summary" rows="3">Release notes for version 4.</textarea></label>
+  <button id="expand">Expand summary</button>
+  <button id="undo-expand" disabled>Undo</button>
+  <p id="expand-status" role="status">Idle</p>
+</section>
+
+<script>
+const el=id=>document.getElementById(id);
+
+let rewriteTimer=null;
+el('rewrite').onclick=()=>{
+  el('rewrite-status').textContent='Rewriting…';el('cancel-rewrite').disabled=false;
+  rewriteTimer=setTimeout(()=>{
+    el('para1').value='Following a fortnight of rigorous validation, the team delivered the release on Friday.';
+    el('rewrite-status').textContent='Rewrite applied';el('cancel-rewrite').disabled=true;
+  },2500);
+};
+el('cancel-rewrite').onclick=()=>{
+  el('rewrite-status').textContent='Rewrite cancelled';el('cancel-rewrite').disabled=true;
+};
+
+el('suggest').onclick=()=>{
+  el('suggest-panel').hidden=false;el('suggest-text').textContent='Working on a title…';
+  setTimeout(()=>{
+    const t='Release 4: two weeks in the making';
+    el('suggest-text').textContent=t;
+    el('history').textContent=(el('history').textContent==='none'?'':el('history').textContent+'; ')+t;
+  },1500);
+};
+el('dismiss-suggest').onclick=()=>{el('suggest-panel').hidden=true;};
+
+el('select-middle').onclick=()=>{
+  const ta=el('para2');const start=ta.value.indexOf('their');const end=ta.value.indexOf('.',start)+1;
+  ta.focus();ta.setSelectionRange(start,end);el('fix-status').textContent='Middle sentence selected';
+};
+el('fix-selection').onclick=()=>{
+  const ta=el('para2');
+  const sel=ta.value.slice(ta.selectionStart,ta.selectionEnd);
+  if(!sel){el('fix-status').textContent='Select some text first';return;}
+  el('fix-status').textContent='Fixing…';
+  setTimeout(()=>{
+    const fixed=sel.trim().replace(/^their/,'Their');
+    ta.value=fixed;
+    el('fix-status').textContent='Grammar fixed';
+  },800);
+};
+
+let priorSummary=null;
+el('expand').onclick=()=>{
+  priorSummary=el('summary').value;el('expand-status').textContent='Expanding…';
+  setTimeout(()=>{
+    el('summary').value=priorSummary+' This version improves reliability, adds export, and fixes twelve reported issues.';
+    el('expand-status').textContent='Expanded';el('undo-expand').disabled=false;
+  },800);
+};
+el('undo-expand').onclick=()=>{
+  el('summary').value=priorSummary;el('undo-expand').disabled=true;el('expand-status').textContent='Reverted to your previous text';
+};
+</script>
+</html>

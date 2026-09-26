@@ -51,6 +51,7 @@ MODULE_DEFINITIONS = {
     "lookup-identity-resolution": "Search, matching, lookup, or identity-resolution workflow where ambiguity and confidence matter.",
     "forms-settings": "Form, onboarding, settings, or account workflow, including multi-step intake, validation, save/resume, and error recovery.",
     "data-heavy": "Dense tables, analytics, filtering, comparison, import mapping, or other data-intensive interface.",
+    "ai-agent-interface": "Generated answers, assisted decisions, or delegated actions; review setup, authority, progress, recovery, sources, correction, and usage where applicable.",
     "collaboration-realtime": "Multi-user collaboration, optimistic state, presence, synchronization, reconnect, or offline queue behavior.",
     "media-editor": "Interactive editing, arrangement, annotation, transformation, or preview of media.",
     "file-media-ingestion": "File or media selection, upload, processing, moderation, publication, download, deletion, or recovery.",

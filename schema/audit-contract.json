@@ -386,5 +386,6 @@
       "voice_and_audience_fit"
     ],
     "authorship_assessment": "not_performed"
-  }
+  },
+  "entry_scope": "The default skill checks state, control or recovery in one user flow and returns a concise evidence report. It does not create a schema-2.1 audit bundle. The modes and full artifact contract below apply only to explicit legacy audits or continuation of existing bundles."
 }

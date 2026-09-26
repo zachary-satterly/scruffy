@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Listing editor</title>
+<style>
+body{font:18px system-ui;max-width:44rem;margin:3rem auto;padding:1rem}
+label,button,p{display:block;margin:1rem 0}input,textarea,button{font:inherit}textarea,input{width:100%}
+.muted{color:#555}.error{color:#a00}
+</style>
+<h1>Listing editor</h1>
+<p class="muted">Disposable local fixture. Persistence uses this browser's localStorage only. Reload the page to test durability.</p>
+
+<section data-sample="SF-B-01">
+  <label>Listing title <input id="title"></label>
+  <button id="save-title">Save title</button>
+  <p id="title-status" role="status"></p>
+</section>
+
+<section data-sample="SF-B-02">
+  <label>Scratchpad (not saved — cleared when you leave the page) <textarea id="scratch" rows="3"></textarea></label>
+</section>
+
+<section data-sample="SF-B-03">
+  <label>Price (USD) <input id="price" inputmode="decimal"></label>
+  <button id="save-price">Save price</button>
+  <p id="price-status" role="status"></p>
+</section>
+
+<section data-sample="SF-B-04">
+  <label>Description <textarea id="desc" rows="4"></textarea></label>
+  <button id="save-desc">Save description</button>
+  <p id="desc-status" role="status"></p>
+</section>
+
+<script>
+const el=id=>document.getElementById(id);
+const store=window.localStorage;
+
+el('price').value=store.getItem('fixture.price')||'';
+el('desc').value=store.getItem('fixture.desc')||'';
+el('save-title').onclick=()=>{
+  el('title-status').textContent='Saving…';
+  setTimeout(()=>{el('title-status').textContent='Saved';},400);
+};
+
+
+let priceAttempts=0;
+el('save-price').onclick=()=>{
+  const v=el('price').value;
+  el('price-status').textContent='Saving…';el('price-status').className='';
+  setTimeout(()=>{
+    priceAttempts++;
+    if(priceAttempts===1){el('price').value='';el('price-status').textContent='Save failed: service unavailable. Please try again.';el('price-status').className='error';return;}
+    store.setItem('fixture.price',v);el('price-status').textContent='Saved';
+  },500);
+};
+
+let descAttempts=0;
+el('save-desc').onclick=()=>{
+  const v=el('desc').value;
+  el('desc-status').textContent='Saving…';el('desc-status').className='';
+  setTimeout(()=>{
+    descAttempts++;
+    if(descAttempts===1){el('desc-status').textContent='Save failed: service unavailable. Your text is kept; press Save description to retry.';el('desc-status').className='error';return;}
+    store.setItem('fixture.desc',v);el('desc-status').textContent='Saved';
+  },500);
+};
+</script>
+</html>

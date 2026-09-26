@@ -175,6 +175,8 @@ def render_reference(data: dict[str, Any]) -> str:
         "",
         "This contract turns mode selection, source-write authority, capability coverage, evidence receipts, and editorial review into data that validators can enforce.",
         "",
+        data["entry_scope"],
+        "",
         "## Run modes",
         "",
         "| Mode | Repository writes | Live demonstration | Contract |",
@@ -274,7 +276,9 @@ def render_reference(data: dict[str, Any]) -> str:
 def render_readme(data: dict[str, Any]) -> str:
     lines = [
         README_START,
-        "## Modes",
+        "## Legacy audit modes",
+        "",
+        data["entry_scope"],
         "",
         "| Mode | Use it for | Repository authority |",
         "|---|---|---|",

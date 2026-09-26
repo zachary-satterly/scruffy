@@ -4,6 +4,51 @@ All notable changes to the public Scruffy skill, formerly Anti-Slop, are documen
 
 ## Unreleased
 
+- Added the front door, `scripts/probe.py`: point it at one page and it enumerates
+  the controls, runs the generic adverse transitions (edit/reload, save claim/reload,
+  rejected save/retry, cancel/wait, completion claim/wait, fast query behind a slow
+  one), and reports what the page said against what was observed. Dispositions come
+  only from the page's own claims; every candidate gets a runner plan that fails on
+  the defect and passes after a fix. On the state fixtures it raises 5 of the 6
+  planted defects with no candidate on a healthy sample; the sixth (partial
+  correction of a selection) needs a product-specific expectation by design.
+- Added known-answer fixtures for the current niche (`evals/state-fixtures/`): twelve
+  samples across stale results, premature completion, unsaved acknowledgments,
+  rejection handling, cancellation and partial correction, with six healthy
+  counterparts. `scripts/test_state_fixtures.py` operates every sample through the
+  package runner so the key and the pages cannot drift apart silently.
+- Blocked runner receipts keep the first line of the underlying error as `detail`
+  for dependency, launch and navigation failures. A Playwright package whose
+  Chromium is not installed previously reported only "No browser was installed".
+- Added `"immediate": true` to runner `expect` steps. A polled assertion proves a
+  state is eventually reached; an immediate one observes once, which is the only
+  way to catch a status that claims completion before its artifact exists.
+- Made the reusable check a concrete artifact in the default flow: for each verified
+  finding, write a runner plan that asserts the healthy expectation and execute it
+  once. In two fresh forward tests on the new fixtures, agents following the previous
+  wording produced ad-hoc scripts and no plan (0 of 2); with this wording both runs
+  left six executable plans with failed receipts (2 of 2). Detection accuracy was
+  12/12 in all runs with and without the skill, so this change is about the artifact
+  left behind, not detection.
+
+- Restored state integrity and human-control principles to the default flow. Added
+  a routing map for all 36 principle sections and project-fixture evidence boundaries.
+- Added reviewed-plan execution, controlled JSON response order/rejection and
+  enabled/disabled assertions. Receipts retain expected/observed outcomes for passes
+  as well as failures. Public examples and callback regressions cover stale replies,
+  dismissal and retry; these are machinery checks, not comparative accuracy claims.
+
+- Focused the default skill on state integrity, user control and recovery,
+  including saved-work persistence and failed saves. Broad design/editorial audits require the explicit legacy path;
+  existing schema-2.1 bundles and approved repair interoperability remain supported.
+- Added a compile/rerun flow entry point and a disposable browser setup demo.
+  Dry-run, blocked setup, operated failure and pass remain distinct. Browser setup
+  failures now name the stage and a relevant remedy without exposing raw logs.
+- Reduced default instructions and report requirements; updated installation,
+  Codex/Claude discovery and focused trigger cases. Added relocated-package and
+  flow CLI regression coverage. No measured token-savings or adoption claim.
+- Added optional legacy agent-interface coverage with healthy exceptions.
+
 - Added an evidence-bound proposal compiler for text-field persistence and save
   recovery checks. Plans include initial-control preflight; optional basis binding
   preserves the inspected expectation alongside execution receipts. Unresolved

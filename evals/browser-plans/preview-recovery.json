@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "name": "preview-recovery",
+  "viewport": {
+    "width": 1100,
+    "height": 850
+  },
+  "reducedMotion": "reduce",
+  "preflight": [
+    "#notes",
+    "#subject",
+    "#run",
+    "#dismiss",
+    "#preview"
+  ],
+  "steps": [
+    {
+      "action": "hold_response",
+      "id": "preview",
+      "path": "/api/preview",
+      "method": "POST"
+    },
+    {
+      "action": "click",
+      "selector": "#run"
+    },
+    {
+      "action": "fulfill_response",
+      "id": "preview",
+      "request": 0,
+      "status": 503,
+      "body": "{\"text\": \"\"}"
+    },
+    {
+      "action": "expect",
+      "selector": "#status",
+      "check": "text",
+      "value": "Preview failed. Your notes are unchanged; retry when ready."
+    },
+    {
+      "action": "expect",
+      "selector": "#notes",
+      "check": "value",
+      "value": "Approved introduction"
+    },
+    {
+      "action": "click",
+      "selector": "#run"
+    },
+    {
+      "action": "fulfill_response",
+      "id": "preview",
+      "request": 1,
+      "status": 200,
+      "body": "{\"text\": \"Recovered preview\"}"
+    },
+    {
+      "action": "expect",
+      "selector": "#settled",
+      "check": "text",
+      "value": "2"
+    },
+    {
+      "action": "expect",
+      "selector": "#preview",
+      "check": "text",
+      "value": "Recovered preview"
+    },
+    {
+      "action": "expect",
+      "selector": "#notes",
+      "check": "value",
+      "value": "Approved introduction"
+    }
+  ]
+}

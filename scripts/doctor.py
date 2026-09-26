@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-REQUIRED = ('SKILL.md', 'schema/audit-contract.json', 'schema/taxonomy.json',
+REQUIRED = ('SKILL.md', 'LEGACY_AUDIT.md', 'scripts/check_flow.py', 'scripts/demo_flow.py', 'scripts/probe.py', 'scripts/probe.mjs', 'schema/audit-contract.json', 'schema/taxonomy.json',
             'scripts/render_dashboard.py', 'scripts/validate_audit.py',
             'scripts/verify_fixes.py', '.claude-plugin/plugin.json')
 TOOL_PACKAGES = ('playwright', '@playwright/test', '@axe-core/playwright', 'axe-core')
@@ -73,9 +73,9 @@ def diagnose(root: Path = ROOT, output_dir: Path | None = None, tool_roots: list
     check('Python', 'available' if supported else 'blocked', sys.version.split()[0],
           '' if supported else 'Run with Python 3.10 or newer.')
     node = shutil.which('node')
-    check('Dashboard regression runtime', 'available' if node else 'unavailable',
+    check('Repeatable browser-check runtime', 'available' if node else 'unavailable',
           'Node found on PATH.' if node else 'Node not found on PATH.',
-          '' if node else 'Install Node to run dashboard JavaScript tests; static Python tooling remains usable.')
+          '' if node else 'Provide Node for optional repeatable browser checks; host-browser review remains usable.')
     # No credential/config inspection, host launch, network request, or browser launch.
     for host in ('codex', 'claude'):
         check(f'{host} command', 'available' if shutil.which(host) else 'unavailable',

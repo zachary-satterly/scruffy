@@ -1,6 +1,6 @@
 {
   "name": "scruffy",
-  "description": "Find and fix AI slop in web apps with evidence-backed audits of product logic, interaction, design, editorial quality, accessibility, implementation, and performance.",
+  "description": "Verify truthful interface state, user control, and recovery through operated evidence and repeatable checks.",
   "version": "4.0.0",
   "author": {
     "name": "Zachary Satterly",

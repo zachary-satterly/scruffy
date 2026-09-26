@@ -29,11 +29,15 @@ def assert_archetype_registry() -> None:
         assert isinstance(probes, list) and len(probes) >= 6 and len(probes) == len(set(probes)), (
             f"archetype needs at least six unique probes: {case.get('archetype')}"
         )
+    agent_case = next(case for case in cases if case["archetype"] == "ai-agent-interface")
+    assert len(agent_case.get("regression_scenarios", [])) >= 2, "agent module needs failure scenarios"
+    assert len(agent_case.get("false_positive_guards", [])) >= 2, "agent module needs adjacent healthy cases"
     for required in (
         "universal-web-interface",
         "lookup-identity-resolution",
         "file-media-ingestion",
         "multi-channel-service-blueprint",
+        "ai-agent-interface",
     ):
         assert required in keys, f"missing product-surface regression: {required}"
 

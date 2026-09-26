@@ -1,6 +1,6 @@
 ---
 name: scruffy
-description: Find, audit, and fix AI slop in web apps, including generic layouts, broken or fake interactions, editorial slop in copy, claims, provenance, voice, or sentence construction, accessibility failures, performance problems, and vibe-coded implementation shortcuts. Use for first, repeat, fresh-eyes, or blind audits of a web app, URL, screenshot, prototype, repository, or blank interface; requests to roast, de-vibe-code, redesign, improve, reconcile, or regression-test a UI; questions about generic or AI-like interface writing; and evidence-backed findings, design directions, implementation work orders, or decision reports. Do not use for AI-authorship classification, security-only reviews, or non-interface code work.
+description: Verify whether a web interface tells the truth about state and preserves user control. Use for misleading status or progress, stale asynchronous results, lost drafts, save/reload and retry bugs, cancellation, or AI correction that overwrites accepted work. Produces operated evidence and repeatable checks. Not a general redesign, authorship detector, or agent architecture review.
 ---
 
 # Scruffy Claude plugin adapter

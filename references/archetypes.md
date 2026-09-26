@@ -70,6 +70,21 @@ A person supplies an identifier — a name, address, order number, company — a
 - Units, precision, time zones, provenance, freshness, and comparison baselines
 - Dense keyboard interaction and non-color status encoding
 
+## AI or agent interface
+
+Apply when the interface generates answers, recommends changes, or acts on a user's behalf. Select only the capabilities the product actually exposes. This is a coverage module, not a ninth category; use the existing taxonomy and compatible `agent_ai_behavior` facet. Reuse [state-integrity](state-integrity.md) for asynchronous state and [fluid-interfaces](fluid-interfaces.md) for correction rather than repeating their full checklists.
+
+- **Setup and authority:** distinguish connected, authenticated, permissioned, and ready; show missing prerequisites and recovery. Check the visible scope of tools, accounts, data, and actions before first use and after permission changes. A connected badge alone does not prove an action can complete.
+- **Preview and approval:** for consequential actions, make the target, proposed change, scope, and irreversible boundary reviewable. Exercise reject, edit, and approve where offered; changed inputs must not silently reuse approval for a different action. Existing bounded authorization need not trigger a redundant confirmation on every step.
+- **Work and completion:** distinguish proposed, queued, running, waiting for input, failed, partially completed, and externally confirmed states that exist. Compare the completion claim with the operated result or tool receipt; generated prose or a finished stream is not proof of an external action.
+- **Cancellation and recovery:** stop or interrupt pending work, then inspect what actually completed. Retry failures and partial batches without silently repeating successful actions. If cancellation or undo is impossible, the interface must communicate the boundary and a supported next step; do not demand impossible rollback.
+- **Sources and uncertainty:** open cited sources and check that they support the displayed claim and relevant version/date. Distinguish retrieved evidence, generated suggestion, unavailable evidence, and uncertainty. Do not require citations for purely creative output or expose hidden reasoning as proof.
+- **Correction and retained work:** correct or dismiss a bad part, regenerate where supported, and confirm unrelated accepted work survives. Test user edits during pending work and late results; distinguish an output revision from reversal of an already executed action.
+- **Context and handoff:** check which conversation, files, selected account, and task scope a result belongs to after resume or task switching. Surface stale or missing context before it causes a wrong action; hidden chain-of-thought is not an interface requirement.
+- **Usage and limits:** where runs consume user quota or money, make material cost, budget, or duration limits understandable before commitment; distinguish estimates from measured usage. Exercise limit-reached, unavailable-tool, and resume paths with safe fixtures. Do not require invented token precision or an extra budget control for a free, bounded suggestion.
+- **Accessible updates:** test streamed content, approval controls, progress, and errors with keyboard and available accessibility evidence; updates must remain understandable without stealing focus or announcing every token.
+- **Evidence boundary:** probe external side effects only within the user's authority using safe test data. A mock proves the mock transition, not provider completion, legal compliance, or security isolation. Route specialist questions through the existing ledger and mark unavailable checks `not run`.
+
 ## Collaboration, messaging, or realtime
 
 - Create/edit/delete, optimistic state, conflict, reconnect, and duplicate events

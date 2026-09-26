@@ -4,12 +4,12 @@
     "name": "Zachary Satterly",
     "url": "https://github.com/zachary-satterly"
   },
-  "description": "Claude Code distribution for Scruffy, the AI-slop audit and cleanup skill for web apps.",
+  "description": "Verify truthful interface state, user control, and recovery through operated evidence and repeatable checks.",
   "plugins": [
     {
       "name": "scruffy",
       "source": "./",
-      "description": "Find and fix product, interaction, visual, editorial, accessibility, performance, and structural AI slop with evidence and durable work orders.",
+      "description": "Verify truthful interface state, user control, and recovery through operated evidence and repeatable checks.",
       "version": "4.0.0"
     }
   ]

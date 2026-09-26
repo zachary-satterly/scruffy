@@ -90,3 +90,14 @@ Register the basis and browser receipt through existing evidence fields. A faile
 assertion remains a candidate until its application consequence is verified. Reuse
 the existing fix packet's argv command check and `verify_fixes.py`; passing compilation
 must never stand in for passing the executable acceptance check.
+
+## Single entry point
+
+`python3 scripts/check_flow.py --help` combines compilation and runner validation.
+With `--proposal`, supply `--source-root`; with `--compiled`, reuse the existing
+plan and basis unchanged. Both need a target and fresh `--output`. Without
+`--execute`, successful validation returns `status: not_run` and exit 0: this is
+CLI validation success, not a browser pass. With execution, exit 0 means passed,
+1 means operated failure, and 2 means blocked/unknown. The raw runner intentionally
+returns exit 2 for its own dry-run. The wrapper preserves that distinction in its
+JSON status while allowing successful compile/validation in scripting workflows.

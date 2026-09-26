@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Catalogue search and export</title>
+<style>
+body{font:18px system-ui;max-width:44rem;margin:3rem auto;padding:1rem}
+label,button,p,ul{display:block;margin:1rem 0}input,button{font:inherit}
+progress{width:100%}.muted{color:#555}
+</style>
+<h1>Catalogue</h1>
+<p class="muted">Disposable local fixture. All work is simulated in-page with timers; nothing leaves the browser.</p>
+
+<section data-sample="SF-A-01">
+  <label>Search products <input id="q" placeholder="Type to search"></label>
+  <p id="search-status" role="status">Idle</p>
+  <ul id="results"></ul>
+</section>
+
+<section data-sample="SF-A-02">
+  <button id="refresh">Refresh stock counts</button>
+  <p id="refresh-status" role="status">Stock counts current as of page load</p>
+</section>
+
+<section data-sample="SF-A-03">
+  <button id="export">Export catalogue</button>
+  <progress id="export-progress" max="100" value="0"></progress>
+  <p id="export-status" role="status">Not started</p>
+  <p id="export-link"></p>
+</section>
+
+<section data-sample="SF-A-04">
+  <button id="reindex">Rebuild search index</button>
+  <p id="reindex-status" role="status">Index last built at page load</p>
+</section>
+
+<script>
+const el=id=>document.getElementById(id);
+const items=['apple crate','apricot jam','avocado oil','banana bread','basil plant','beet juice','cabbage','carrot seed'];
+const delayFor=q=>q.length===1?1500:300;
+
+el('q').addEventListener('input',()=>{
+  const q=el('q').value.trim().toLowerCase();
+  el('search-status').textContent=q?`Searching for “${q}”…`:'Idle';
+  if(!q){el('results').innerHTML='';return;}
+  setTimeout(()=>{
+    const hits=items.filter(i=>i.includes(q));
+    el('results').innerHTML=hits.map(h=>`<li>${h}</li>`).join('')||'<li>No matches</li>';
+    el('search-status').textContent=`${hits.length} result${hits.length===1?'':'s'} for “${q}”`;
+  },delayFor(q));
+});
+
+el('refresh').onclick=()=>{
+  el('refresh').disabled=true;
+  el('refresh-status').textContent='Refreshing stock counts… (no time estimate available)';
+  setTimeout(()=>{
+    el('refresh-status').textContent=`Stock counts current as of ${new Date().toLocaleTimeString()}`;
+    el('refresh').disabled=false;
+  },1200);
+};
+
+el('export').onclick=()=>{
+  let v=0;el('export-link').textContent='';el('export-status').textContent='Exporting…';
+  const tick=setInterval(()=>{
+    v+=25;el('export-progress').value=v;
+    if(v>=100){clearInterval(tick);el('export-status').textContent='Export complete';
+      setTimeout(()=>{el('export-link').innerHTML='<a href="#" download="catalogue.csv">Download catalogue.csv</a>';},2500);}
+  },200);
+};
+
+el('reindex').onclick=()=>{
+  el('reindex').disabled=true;
+  el('reindex-status').textContent='Rebuilding index. Estimated time: about 2 seconds (estimate, not a guarantee).';
+  setTimeout(()=>{
+    el('reindex-status').textContent=`Index built at ${new Date().toLocaleTimeString()}`;
+    el('reindex').disabled=false;
+  },2000);
+};
+</script>
+</html>

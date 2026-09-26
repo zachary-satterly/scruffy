@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Scruffy disposable save fixture</title>
+<main>
+<h1>Local notebook</h1>
+<p id="account">Demo account</p>
+<label>Notebook title <input id="draft" value=""></label>
+<button id="save">Save</button>
+<p id="status" role="status">Ready</p>
+<button id="reject">Reject next save (test fixture)</button>
+<p>This synthetic page stores only this notebook title in this browser.</p>
+</main>
+<script>
+const draft = document.querySelector('#draft');
+const status = document.querySelector('#status');
+draft.value = localStorage.getItem('scruffy-demo-title') || '';
+let rejectNext = false;
+document.querySelector('#reject').onclick = () => { rejectNext = true; };
+document.querySelector('#save').onclick = () => {
+  if (rejectNext) {
+    rejectNext = false;
+    status.textContent = 'Not saved. Your draft is retained. Retry Save.';
+    return;
+  }
+  localStorage.setItem('scruffy-demo-title', draft.value);
+  status.textContent = 'Saved in this browser';
+};
+</script>

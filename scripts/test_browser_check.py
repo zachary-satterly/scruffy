@@ -44,6 +44,8 @@ class BrowserCheck(unittest.TestCase):
         p=copy.deepcopy(PLAN);p['steps'][0]={'action':'evaluate','value':'process.exit(0)'};plans.append(p)
         p=copy.deepcopy(PLAN);p['steps'][0]={'action':'wait','ms':100000};plans.append(p)
         p=copy.deepcopy(PLAN);p['viewport']['width']=100000;plans.append(p)
+        p=copy.deepcopy(PLAN);p['steps'][1]['immediate']=False;plans.append(p)
+        p=copy.deepcopy(PLAN);p['steps'][1]['immediate']='yes';plans.append(p)
         for p in plans:
             with self.subTest(plan=p):
                 r=self.run_plan(p);self.assertEqual(r.returncode,2);self.assertIn('refused',r.stderr)
@@ -54,6 +56,8 @@ class BrowserCheck(unittest.TestCase):
         receipt=json.loads((self.root/'out/receipt.json').read_text())
         self.assertEqual(receipt['status'],'blocked')
         self.assertEqual(receipt['steps'],[])
+        self.assertEqual(receipt['blocked_stage'],'dependency')
+        self.assertIn('tool root',receipt['reason'])
         self.assertEqual(len(receipt['plan_sha256']),64)
         self.assertEqual(len(receipt['target']['sha256']),64)
         self.assertIn('started_at',receipt)

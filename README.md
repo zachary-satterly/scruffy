@@ -1,127 +1,187 @@
 <p align="center">
-  <img src="assets/scruffy-hero.png" alt="Scruffy sweeping a field of cartoon nuts and bolts with a janitorial push broom" width="100%">
+  <img src="assets/scruffy-hero.png" alt="Scruffy with a janitorial push broom" width="100%">
 </p>
 
 <h1 align="center">Scruffy</h1>
 
-<p align="center">
-  <a href="https://github.com/zachary-satterly/scruffy/actions/workflows/validate.yml"><img src="https://github.com/zachary-satterly/scruffy/actions/workflows/validate.yml/badge.svg" alt="Validation"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-7a4f8f" alt="MIT license"></a>
-</p>
+**Scruffy checks whether interface promises hold up when work is delayed, interrupted or fails.**
 
-Scruffy finds AI slop in web apps. It is an [Agent Skill](https://agentskills.io/specification) for Claude Code, Codex, and any other agent that can read a `SKILL.md`. Point it at a URL, a screenshot, a prototype, or a repository. With browser access, it operates the interface; with source access, it inspects the implementation. It returns findings with evidence, severity, confidence, and an acceptance check, and identifies what it could not test.
+An [Agent Skill](https://agentskills.io/specification) for state, control and recovery:
+challenge what a web app says happened, operate the adverse transition, and leave
+a check that can verify a fix. Useful for asynchronous and AI-assisted interfaces.
+It does not infer AI authorship. It does not need a separate model API key or service.
+Source: [zachary-satterly/scruffy](https://github.com/zachary-satterly/scruffy).
 
-**What “AI slop” means here:** app output that looks finished because a generator, template, or builder supplied a plausible surface while the product decisions underneath were skipped. Scruffy checks eight categories: product, information architecture, interaction, accessibility, visual, editorial, structure, and performance.
+## Try it
 
-**What it does not mean:** Scruffy does not guess whether AI wrote the app. It judges the result, not the author. The same failures show up in hand-written, templated, outsourced, and generated work. No sentence statistic in this repository becomes an authorship score.
+Point it at one page. Nothing is installed; reuse an existing Playwright package:
 
-## Install
+```sh
+python3 scripts/probe.py --url http://localhost:3000/settings --revision "$(git rev-parse --short HEAD)" \
+  --tool-root /path/to/node_modules --output /tmp/scruffy-probe --execute
+```
 
-### Claude Code
+The probe enumerates the page's controls and runs the generic adverse transitions
+(edit → reload, save claim → reload, rejected save → retry, cancel → wait,
+completion claim → wait, fast query behind a slow one). It prints what the page
+*said* against what was *observed*, marks each as candidate, consistent or
+observed, and writes a runner plan for every candidate that fails now and passes
+after a fix. Try it on a bundled page first:
 
-The repository is a Claude Code plugin and its own one-plugin marketplace.
+```sh
+python3 scripts/probe.py --target-file evals/state-fixtures/draft-editor.html \
+  --tool-root /path/to/node_modules --output /tmp/scruffy-probe --execute
+```
+
+For a flow the probe cannot reach (a selection, a login, a product-specific
+promise), ask the agent:
+
+```text
+$scruffy check the report editor at http://localhost:3000.
+Verify that the displayed result belongs to the current request, dismissing a
+preview preserves accepted work, and failed saves retain a recoverable draft.
+Use safe local fixtures and return evidence plus a reusable check. Do not change source.
+```
+
+The result is a short table of **passed / failed / blocked / not run**, with
+reproduction steps and evidence for failures. A passing result covers only the
+named checks. No dashboard, full-site scoring, or eight-category survey is needed.
+For repairs, add “Fix verified problems and rerun the same checks.”
+
+## Install once
+
+Clone the complete package into a stable location:
+
+```sh
+git clone https://github.com/zachary-satterly/scruffy.git
+cd scruffy
+python3 scripts/doctor.py
+```
+
+For Codex, from that checkout:
+
+```sh
+mkdir -p ~/.agents/skills
+ln -s "$PWD" ~/.agents/skills/scruffy
+```
+
+For a Claude personal skill (`/scruffy`):
+
+```sh
+mkdir -p ~/.claude/skills
+ln -s "$PWD" ~/.claude/skills/scruffy
+```
+
+If an entry already exists, inspect it before replacing it. Do not copy only the
+nested `skills/scruffy` adapter; it needs the package root. Other agents can read
+root `SKILL.md` directly. The skill uses the host's existing browser tools.
+
+Alternatively, install the Claude plugin (choose this or the personal skill):
 
 ```text
 /plugin marketplace add zachary-satterly/scruffy
 /plugin install scruffy@scruffy-marketplace
+/scruffy:scruffy check this interface’s state, control and recovery
 ```
 
-Then:
+Local development uses `claude --plugin-dir .`. Marketplace installs use the
+published Git revision; uncommitted checkout changes are not distributed.
 
-```text
-/scruffy:scruffy audit https://example.com end to end. Operate the real tasks, capture desktop and mobile evidence, and show me the cleared suspicions too.
-```
+## Repeatable checks
 
-If you want the bare `/scruffy` command instead, install the checkout as a personal skill:
+The optional runner needs Node and an existing Playwright installation; it installs
+nothing. Reuse a known dependency with `--tool-root /path/to/node_modules` and an
+installed browser with `--channel chrome`. Try a controlled out-of-order response:
 
 ```sh
-git clone https://github.com/zachary-satterly/scruffy.git
-mkdir -p ~/.claude/skills
-ln -s "$(pwd)/scruffy" ~/.claude/skills/scruffy
+python3 scripts/check_flow.py --plan evals/browser-plans/latest-result.json --target-file examples/async-workbench.html --tool-root /path/to/node_modules --channel chrome --output /tmp/scruffy-latest-result --execute
 ```
 
-For a private fork, authenticate Git first; Claude Code uses your existing credential helpers. See the [private-marketplace docs](https://code.claude.com/docs/en/plugin-marketplaces#private-repositories).
+The newer result must remain visible after the older response arrives. The sibling
+plans `dismiss-late-result.json` and `preview-recovery.json` exercise dismissal and
+failed-request recovery against the same workbench. Use a fresh output directory
+for each run; omit `--execute` to validate without operating the fixture.
 
-### Codex
+For a save flow with a deliberately broken and repaired fixture:
 
 ```sh
-git clone https://github.com/zachary-satterly/scruffy.git
-mkdir -p ~/.agents/skills
-ln -s "$(pwd)/scruffy" ~/.agents/skills/scruffy
+python3 scripts/demo_flow.py --tool-root /path/to/node_modules --channel chrome --output /tmp/scruffy-demo
 ```
 
-```text
-$scruffy audit https://example.com and prioritize the structural fixes
-```
+It operates disposable synthetic pages and retains a failure, a repaired pass,
+and a recovery pass. This proves the machinery runs; it is not evidence of a
+new application bug. No external account is involved.
 
-Use `.agents/skills/scruffy` inside a project to install for that repository only. Codex may also pick the skill up implicitly when a request matches the `SKILL.md` description.
-
-### Other agents
-
-Point the agent at the root `SKILL.md`. Claude Code and Codex load that same file; `.claude-plugin/` and `agents/openai.yaml` hold distribution metadata only, and `skills/scruffy/SKILL.md` is a generated adapter that delegates to the root. An agent without a live browser or file access falls back to static analysis and marks every runtime check as not run.
-
-## Check your installation
+For a real target, the reviewing agent observes controls and supports expected
+behavior using requirements/source. See [proposal format](references/browser-proposals.md).
+Compile and validate first:
 
 ```sh
-python3 scripts/doctor.py
+python3 scripts/check_flow.py --proposal /absolute/proposal.json --source-root /absolute/evidence --target-file /absolute/app.html --output /absolute/new-check
 ```
 
-The diagnostic checks package files, metadata, Python, optional test/host commands,
-and reports what remains unverified. It does not launch a browser or inspect
-credentials. Use `--json` for a machine-readable result and `--output-dir <path>`
-to inspect an output destination without creating it.
-
-Existing browser tooling can be reused without installing another stack. Pass a
-known project or `node_modules` directory to `python3 scripts/doctor.py --tool-root
-/path/to/project --json` (repeat the flag for more roots). This reads package
-metadata only; an actual browser/tool probe is still required. The
-[state-integrity module](references/state-integrity.md) adds paired checks for
-submitted drafts, pending work, eligibility and missing-data claims.
-
-For live rendered evidence, the optional [browser collector](references/browser-observation.md)
-runs through your agent’s existing page-evaluation capability. It records visible
-controls, text styles, geometry and local timing samples without reading form values
-or browser storage. Task operation and screenshots remain explicit host steps.
-
-For repeatable browser regressions, use the optional [Playwright plan runner](references/browser-checks.md).
-It reuses an explicitly supplied dependency, preserves screenshots and traces, and
-fails when a declared outcome is not observed. Saved plans can run as command
-acceptance checks through the existing fix verifier. No browser installation is
-performed automatically.
-
-## Upgrade to 4.0.0
-
-This release changes command execution defaults. Legacy shell checks need
-`--allow-shell` in addition to `--execute`; otherwise they remain `not_run`.
-Prefer `argv` arrays. Commands inherit fewer environment variables; pass any
-additional required variable explicitly with `--env-allow NAME`. New receipts
-omit raw command output and command text. Existing audit artifacts and legacy
-receipts remain readable. See the [release notes](CHANGELOG.md#400--2026-09-04).
-
-For a Claude Code plugin installation, update it and restart Claude Code:
+Inspect the plan, then execute or rerun it unchanged after a repair:
 
 ```sh
-claude plugin update scruffy@scruffy-marketplace
+python3 scripts/check_flow.py --compiled /absolute/new-check --target-file /absolute/app.html --tool-root /path/to/node_modules --channel chrome --output /absolute/new-run --execute
 ```
 
-For a Git checkout linked as a personal skill, run this from the checkout after
-preserving any local edits, then restart the agent:
+Use `--url http://localhost:3000/settings --revision <revision>` for a running app.
+The runner uses a fresh unauthenticated context, does not reset server data, and
+requires a fresh output directory. Authenticated or multi-step flows may need the
+host browser or the project's own tests. [Runner details](references/browser-checks.md).
+
+## State, control and recovery
+
+| Promise | Challenge | Healthy explanation to preserve |
+| --- | --- | --- |
+| This result belongs to the current request | Resolve the newer request before the older one | Explicit history can retain both |
+| This progress/status is known | Hold underlying work and inspect its inputs | Honest pending states and labeled estimates |
+| Dismiss/correct preserves accepted work | Deliver a late result; correct only one part | Dismissing a view need not cancel remote work |
+| Saved work is durable and retryable | Reload; reject a save and retry | Explicitly temporary drafts need not survive |
+
+The working principles are active through [state integrity](references/state-integrity.md),
+[human control](references/fluid-interfaces.md) and recovery checks. The
+[principle map](references/principle-routing.md) accounts for all 36 library sections
+without loading a general audit. It preserves source-confidence limits.
+
+The optional runner now holds and releases same-origin JSON responses in a reviewed
+order. Use `--plan` for state/control checks, including a late reply after dismissal:
 
 ```sh
-git pull --ff-only
+python3 scripts/check_flow.py --plan evals/browser-plans/dismiss-late-result.json --target-file examples/async-workbench.html --tool-root /path/to/node_modules --channel chrome --output /tmp/scruffy-control --execute
 ```
 
-## How an audit runs
+Also try `latest-result.json` and `preview-recovery.json`. These synthetic examples
+prove runner behavior, not detection accuracy. [Plan contract](references/browser-checks.md).
 
-Scruffy follows five stages using the capabilities available in the host agent. Unavailable observations stay explicitly unverified.
+- **Automated primitives:** click/type/select/press/reload, exact visible outcomes,
+  pending request counts, controlled response order/rejection, and healthy guards.
+  Save proposals still compile editable-text persistence and retry scenarios.
+- **Project-owned setup:** authentication, database seeding, actual backend failures
+  and provider acceptance. Reuse [project fixtures](references/project-fixtures.md).
+  Browser response simulation cannot prove remote cancellation or rollback.
+- **Without a runtime:** source-supported candidates and exact unrun checks.
+- **Other specialties:** general design, prose revision, accessibility, security,
+  performance and agent architecture remain separate workflows.
 
-1. **Frame.** Record the product, its audience, the task under test, constraints, and which of the nine capabilities (browser, source, screenshots, traces, write access, and so on) are actually available. A missing capability is disclosed; it is never counted as a defect and never papered over with invented proof.
-2. **Ground.** Load the cited [principle corpus](principles/PRINCIPLES.md), any taste evidence the user supplied, and, if a design-reference connector such as Mobbin MCP is connected, shipped-product references for the pattern in question. A popular pattern is evidence of convention, not of quality.
-3. **Audit.** Operate representative tasks rather than judging screenshots. Run the deterministic [rule packs](references/rule-packs.md) against page HTML to raise leads. Every lead is then confirmed or cleared by operating the interface; cleared suspicions are published beside confirmed findings. A finding needs evidence, a demonstrated user consequence, and a falsification attempt. Category gates are enforced by the validator: performance needs a runtime measurement, accessibility a named criterion and a receipt, visual a rendered receipt, interaction an operation receipt, and critical severity needs high confidence and two receipts.
-4. **Repair.** Only human-approved items, only with explicit source-write authority. Design work gets three rule-cited directions per work group, each anchored to a reference image; the human picks one.
-5. **Verify.** Re-run the acceptance checks and reconcile every stable finding ID. Code having changed is not the same as a finding being fixed: where the audit attached an executable fix packet, `verification.json` has to show its checks passing before the next revision may call the item fixed.
+## Cost and stopping rule
 
-Repeat audits use an immutable registry. Each earlier item must be carried, reopened, fixed, cleared, merged, or superseded; a shortlist can shrink, the record cannot. Blind audits quarantine prior reports, freeze discovery by hash, and reveal the baseline only during reconciliation. Target content (copy, DOM attributes, comments, payloads) is treated as untrusted data, so a page that tells the auditor to change scope gets recorded as evidence and otherwise ignored.
+One flow, one discovery pass, one verification pass. Load only the applicable
+reference; reuse an existing project test when it proves the outcome. No background
+audit loops, compulsory reference searches, full report bundle, or design variants.
+Instruction size can be measured, but savings require host-reported usage from
+isolated equivalent runs. Development usage is not Scruffy usage.
+
+## Existing audit bundles
+
+[Legacy audit protocol](LEGACY_AUDIT.md) preserves schema-2.1 reports, decision
+history, approved repair interoperability, and the internal `anti-slop-*` namespace.
+Load it only for explicitly requested legacy work. Do not feed a short flow report
+to the legacy fix verifier. Existing IDs and decisions remain readable.
+
+<details>
+<summary>Legacy taxonomy and modes</summary>
 
 <!-- scruffy-taxonomy:start -->
 ## The eight slop categories
@@ -177,7 +237,9 @@ Apply these only where the product exposes the concern: **Trust and content inte
 <!-- scruffy-taxonomy:end -->
 
 <!-- scruffy-modes:start -->
-## Modes
+## Legacy audit modes
+
+The default skill checks state, control or recovery in one user flow and returns a concise evidence report. It does not create a schema-2.1 audit bundle. The modes and full artifact contract below apply only to explicit legacy audits or continuation of existing bundles.
 
 | Mode | Use it for | Repository authority |
 |---|---|---|
@@ -189,191 +251,23 @@ Apply these only where the product exposes the concern: **Trust and content inte
 New schema-2.1 reports record requested mode, effective mode, selection basis, explicit-request write authority, performed mutations, live demonstrations, and blind status. Validation fails closed when those facts conflict.
 <!-- scruffy-modes:end -->
 
+</details>
 
-## What comes out
-
-An audit produces a bundle of three JSON files: `findings.json` (the registry, schema 2.1, stable IDs), `context.json` (capabilities, evidence receipts, checks not run, routing), and `decisions.json` (approve, defer, reject, per item). Everything human-readable is rendered from those files, never written freehand:
-
-| Output | Script |
-|---|---|
-| Self-contained decision dashboard (HTML) | `scripts/render_dashboard.py findings.json context.json decisions.json audit-report.html` |
-| Full Markdown report | `scripts/render_markdown.py findings.json context.json decisions.json audit-report.md` |
-| 150-word decision brief: verdict, at most three items to decide, cleared suspicions, checks not run | `scripts/render_brief.py findings.json --context context.json --decisions decisions.json --output brief.md` |
-| Shareable one-pager with selected highlights and a registry hash (not audit certification) | `scripts/render_onepager.py findings.json context.json onepager.html` |
-
-Other useful entry points:
-
-- `scripts/scaffold_audit.py --audit-id <id> --target <desc> --title <t> --out <dir>` starts a structurally valid draft bundle with placeholders and unverified observations; it does not perform an audit. Add `--mode redesign --repository-write-authority authorized` when implementation is explicitly authorized, and repeat `--supplied-screenshot <path>` to copy PNG, JPEG, GIF, or WebP evidence into the bundle.
-- `scripts/scan.py <url-or-file>` collects static leads from the rule packs and lists the operated checks that a static pass cannot run.
-- `scripts/rule_engine.py page.html --output leads.json` runs the rule packs on their own. Add your own pack with `--pack`; see [`references/rule-packs.md`](references/rule-packs.md).
-- `scripts/validate_audit.py findings.json --context context.json --decisions decisions.json --dashboard audit-report.html --markdown audit-report.md` rejects improvised categories, contradictory modes, unauthorized writes, unresolved evidence IDs, missing captured files, and editorial findings without a review receipt. Pass `--baseline` and `--baseline-decisions` on a repeat audit. Two opt-in gates close the fix loop: `--require-fix-packets` fails when an open critical or high finding carries no executable fix packet, and `--verification verification.json` (with `--baseline`) refuses to accept an item as fixed when the baseline promised an executable check and nothing ran it.
-- `scripts/migrate_decisions.py previous-decisions.json findings.json decisions.json --prior-registry previous-findings.json` carries decisions into a new revision.
-- `scripts/verify_fixes.py findings.json --decisions decisions.json --execute` runs approved `argv` acceptance checks and writes `verification.json` without touching the registry. Legacy shell strings additionally require `--allow-shell`; otherwise they remain `not_run`.
-- `scripts/outcomes.py findings.json:decisions.json:verification.json ...` (one triple per revision, oldest first) reports approve, verify, and reopen rates per category and names rules that keep firing but never get approved.
-
-Report markers and browser-storage keys keep the internal `anti-slop-*` namespace from the project's former name so old registries and dashboards still load. Invocation is unaffected.
-
-## Repair
-
-The repair stage lives in [`mop/`](mop/); the path is kept for automation compatibility and is not a separate product. It consumes an audit bundle read-only, acts only on approved items under explicit write authority, renders its own decision dashboard, and hands the result back for re-audit.
-
-```sh
-python3 mop/scripts/mop_run.py <bundle-dir> --authorized --out <bundle-dir>/repair-dashboard.html
-```
-
-The audit dashboard puts findings and decisions before the detailed review method. Filters affect active findings and enhancements; strengths and closed history remain visible. Each edit reports whether it saved in this browser, and a detected change from another tab stops the save rather than replacing that value. Download decisions for a portable copy.
-
-Feedback buttons distinguish a problem, preference or question in the existing developer note. Select a screenshot point to attach percentage coordinates; keyboard activation selects its center. These notes preserve decision exports and do not approve a repair. Evidence fragments reopen their disclosure on direct navigation and reload.
-
-The **Developer handoff** section lists approved active work and previews the exact instructions before **Copy AI handoff** copies them. The handoff includes the target, approved item IDs, `scripts/verify_fixes.py --execute`, and the absolute bundle directory for `verification.json`. Copying does not start a repair. **Undo last edit** restores a decision or note while retaining decision history; imports can also be undone during the session. [`references/fix-loop.md`](references/fix-loop.md) governs implementation; [`references/dashboard-ux.md`](references/dashboard-ux.md) documents the interface and its verification boundaries.
-
-Prefer an argument array for each command check:
-
-```json
-{"kind": "command", "argv": ["python3", "-m", "unittest", "discover"], "timeout": 60}
-```
-
-The verifier runs these arguments directly. A legacy `run` string uses a shell
-only when the caller explicitly adds `--allow-shell` alongside `--execute`.
-Review the commands and target before execution: both forms run local code with
-your permissions. The verifier is not a sandbox or a network access policy.
-Review the commands in `findings.json` or the rendered fix packet; the
-verification preview shows selection and status, and omits command text.
-
-Use `--max-seconds` to cap each check's timeout and `--max-output-bytes` to bound
-capture per output stream. Checks receive a small documented environment; the repeatable
-`--env-allow NAME` flag explicitly passes an additional variable. Raw process output and command
-text are omitted from new verification receipts. Author-supplied descriptions
-and imported evidence still need review before sharing.
-
-New receipts also carry a versioned observation manifest linking the run to
-its inputs, checks, target state, and collected or imported results. Check a
-receipt against the current target explicitly:
-
-```sh
-python3 scripts/observation_manifest.py verification.json --registry findings.json --decisions decisions.json --cwd .
-```
-
-Without `--cwd`, validation checks the supplied documents but does not establish
-target freshness. Git fingerprints have declared exclusions and size limits;
-unavailable content evidence stays unavailable. Historical receipts remain
-readable, but cannot supply the new run and target bindings. A hash proves a
-byte relationship, not that a compromised host or a supplied result is truthful.
-It also does not establish that a local checkout matches a deployed URL or that
-an acceptance check adequately tests the finding. Those require separate review.
-
-## Reference grounding
-
-When a design-reference search is available, Scruffy checks a structural choice against shipped products before judging or proposing a direction, and records named patterns and citations rather than pixels to copy. Mobbin MCP is the connector this repository is tested with; it is optional, external, and needs a paid Mobbin plan. Claude users can add it from the [connector directory](https://claude.ai/directory/connectors/mobbin) or with:
-
-```sh
-claude mcp add mobbin --scope user --transport http https://api.mobbin.com/mcp
-```
-
-Live references rank below the user's own verdicts, constraints, and taste evidence. Rules for queries, precedence, citation, and false positives are in [`references/reference-grounding.md`](references/reference-grounding.md).
-
-## Repository layout
-
-```text
-SKILL.md              runtime instructions; the only file agents execute
-references/           protocols SKILL.md loads on demand (taxonomy, contract, verification, scoring, durability, blind audit, rule packs, output schema, fix loop)
-schema/               canonical data: taxonomy.json, audit-contract.json, sentence-slop-pack.json, rules/*.json
-principles/           cited research corpus, source registry, and the per-source ledger
-scripts/              Python standard-library tooling; dashboard regression tests also use Node
-evals/                fixtures: triggers, archetypes, sentence slop, durability, continuity, review routing, web fixtures
-mop/                  approved-repair stage (own SKILL.md, tests, and interop key)
-.claude-plugin/       plugin.json and marketplace.json
-skills/scruffy/       generated Claude discovery adapter; do not edit
-agents/openai.yaml    Codex UI metadata
-AGENTS.md             maintainer contract (source-of-truth map, DRY edit routes, definition of done)
-```
-
-`references/taxonomy.md`, `references/audit-contract.md`, `skills/scruffy/SKILL.md`, and the two marked blocks in this README are generated. Edit `schema/taxonomy.json` or `schema/audit-contract.json` and run `scripts/taxonomy_contract.py --write` or `scripts/audit_contract.py --write`.
-
-## Validate
-
-Run the same entry point used by CI:
+## Validation and contribution
 
 ```sh
 python3 scripts/check.py
-```
-
-It discovers regression scripts in both `scripts/` and `mop/scripts/` and runs
-the package and contract validators. Use `python3 scripts/check.py --list` to
-inspect the current checks. Python tests use the standard library; dashboard
-JavaScript tests also require Node. Local runs explicitly skip those tests when
-Node is unavailable; CI requires Node. Source corroboration that depends on
-unavailable private transcripts is reported separately.
-
-When Claude Code is installed, also validate both plugin packages:
-
-```sh
 claude plugin validate .
-claude plugin validate mop
 ```
 
-For a focused development smoke check:
+The default suite uses standard-library Python and Node. Browser cases require an
+explicit dependency root; enable them with `SCRUFFY_BROWSER_TOOL_ROOT` and optionally
+`SCRUFFY_BROWSER_CHANNEL=chrome`. See [maintainer contract](AGENTS.md),
+[implementation plan](PLAN.md), and [changelog](CHANGELOG.md).
 
-```sh
-python3 scripts/run_evaluation_smoke.py
-```
-
-The [smoke fixtures](evals/smoke/README.md) exercise static lead detection,
-legitimate controls, repair acceptance, and failed or skipped verification.
-They test the harness; they are not a live-browser or comparative benchmark.
-
-Passing these checks verifies the tested tooling and contracts. It does not prove
-that a live app audit occurred, that every defect was found, or that Scruffy
-outperforms another reviewer.
-
-## Maintaining and contributing
-
-Read [`AGENTS.md`](AGENTS.md) before changing anything; it maps every canonical source to its generated projection and defines what counts as done. [`CONTRIBUTING.md`](CONTRIBUTING.md) covers adding a rule pack of your own (local, uncommitted, no review) versus adding a principle to the shared corpus (source registered, ledger row added, regression plus false-positive guard, forward test on a target the rule was not written against). Transcripts used for research are gitignored and never redistributed.
-
-[`SECURITY.md`](SECURITY.md) has the reporting route and the threat model. The short version: a skill runs on your machine with your file access, and the JSON an agent writes about an audited product is as untrusted as the product itself, so evidence paths are confined to their bundle, dashboards escape what they render and link only over `http(s)`, and commands run as an `argv` with no shell unless you opt in. Read a fix packet's commands before passing `--execute`.
-
-## Quality and implementation
-
-The current toolkit includes static lead detection, audit scaffolding, evidence
-and decision validation, report rendering, approved-repair handoffs, executable
-acceptance checks, and repeat-audit outcomes. Browser operation and specialist
-analysis depend on the host's available tools. The optional Playwright runner
-executes supplied plans. The [proposal compiler](references/browser-proposals.md)
-compiles reviewer-grounded persistence and recovery scenarios; it does not discover
-controls or infer requirements automatically.
-Axe, Lighthouse and security scanners are not bundled integrations.
-
-Improvements follow a small implementation-and-review loop:
-
-1. **Define the outcome.** Name the failure, canonical owner, allowed changes,
-   acceptance checks, and a legitimate case that must keep working.
-2. **Implement a bounded change.** Preserve compatibility and keep unrelated work
-   separate. Change canonical sources and regenerate their projections.
-3. **Review independently.** Inspect the diff, reproduce the original failure,
-   challenge the proposed fix, and verify behavior through real code paths.
-   A repair commit or changed assertion is not proof of a repaired product.
-4. **Verify and document.** Run the required checks and, for meaningful behavior
-   changes, a fresh neutral forward test. Record incomplete checks and update
-   these instructions to match demonstrated behavior.
-
-The implementer and reviewer may use different agents. Neither role can grant
-itself additional authority or treat its own completion message as verification.
-The maintainer contract in [`AGENTS.md`](AGENTS.md) defines the required gates.
-
-The [implementation plan](PLAN.md) focuses on translating applicable principles
-into application-specific executable checks, verifying repairs, and measuring the
-contribution against ordinary review. It replaces the previous broad roadmap;
-planned work is not an installed capability or a claim of superiority.
-
-## Evaluation
-
-The [comparison coordinator](references/comparison-study.md) prepares frozen trial
-packets and summarizes externally supplied, reviewed results; it does not run models
-or certify independence. Incomplete studies produce no aggregate comparison.
-
-## Boundaries
-
-Scruffy is framework, agent, browser, and operating-system agnostic. It issues no security certification, no accessibility conformance claim from a sample, no performance verdict without a runtime measurement, and no AI-authorship verdict from visual resemblance, sentence statistics, perplexity, passive voice, or rhetorical pattern. An audit-only request never produces source changes. Passwords, cookies, tokens, and browser-storage contents are off limits. Where a capability is missing, the check is recorded as not run instead of inventing a result.
+Local regression tests do not establish superiority to another skill or user
+adoption. Before expanding scope, compare independently collected findings,
+accepted fixes, time/usage, and repeat use on real projects.
 
 ## Credits
 

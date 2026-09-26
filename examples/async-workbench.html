@@ -1,0 +1,22 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Local report preview fixture</title>
+<style>body{font:18px system-ui;max-width:44rem;margin:3rem auto;padding:1rem}label,button,p{display:block;margin:1rem 0}input,textarea,button{font:inherit}textarea{width:100%}</style>
+<h1>Report preview</h1><p>Disposable browser fixture. Requests require controlled JSON replies; no remote worker runs.</p>
+<label>Accepted notes<textarea id="notes">Approved introduction</textarea></label>
+<label>Preview subject<input id="subject" value="First topic"></label>
+<button id="run">Preview subject</button><button id="dismiss">Dismiss preview</button>
+<p id="status" role="status">Ready</p><p>Submitted subject: <span id="submitted">None</span></p>
+<p id="preview">No preview</p><p>Fixture callbacks settled: <span id="settled">0</span></p>
+<script>
+let active=0,settled=0;
+const el=id=>document.getElementById(id);
+el('run').onclick=async()=>{
+ const id=++active,subject=el('subject').value;
+ el('submitted').textContent=subject;el('status').textContent='Preparing preview';
+ try{const response=await fetch('/api/preview',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({subject})});
+  if(!response.ok)throw Error('Rejected');const result=await response.json();
+  if(id===active){el('preview').textContent=result.text;el('status').textContent='Preview ready';}
+ }catch{if(id===active)el('status').textContent='Preview failed. Your notes are unchanged; retry when ready.';}
+ finally{el('settled').textContent=String(++settled);}
+};
+el('dismiss').onclick=()=>{active++;el('preview').textContent='No preview';el('status').textContent='Preview dismissed; remote cancellation is not claimed';};
+</script></html>

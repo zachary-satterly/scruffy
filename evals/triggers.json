@@ -1,28 +1,84 @@
 {
-  "schema_version": "1.0",
   "skill": "scruffy",
   "should_trigger": [
-    {"prompt": "$scruffy audit https://example.com and give me the structural fixes", "mode": "audit"},
-    {"prompt": "Why does this web app feel AI-generated and generic? Test it before answering.", "mode": "audit"},
-    {"prompt": "Redesign this dashboard so it stops looking like card soup, then verify the critical flows.", "mode": "redesign"},
-    {"prompt": "Audit this screenshot for hierarchy and generic design patterns. Mark what cannot be verified.", "mode": "audit"},
-    {"prompt": "Roast the UX of this prototype, but retract anything the task walkthrough disproves.", "mode": "audit"},
-    {"prompt": "Design a distinctive web interface for this product from a blank brief.", "mode": "design"},
-    {"prompt": "Find accessibility, interaction, copy, and visual-slop issues in my landing page.", "mode": "audit"},
-    {"prompt": "Turn this UI review into dependency-ordered implementation work orders.", "mode": "audit"},
-    {"prompt": "Audit the sentence construction across this web app for repetitive cadence, rhetorical filler, vague abstraction, and obscured responsibility.", "mode": "audit"},
-    {"prompt": "Review this app for editorial slop across content strategy, unsupported claims, provenance, terminology, microcopy, recovery language, voice, and sentence construction.", "mode": "audit"},
-    {"prompt": "Run a blind fresh-eyes audit of this product, freeze the independent findings, and only then reconcile the previous report.", "mode": "audit"},
-    {"prompt": "Implement the approved findings from this scruffy bundle and prove each fix with its acceptance checks.", "mode": "redesign"}
+    {
+      "prompt": "Check whether this progress indicator reflects completed work.",
+      "profile": "flow_check"
+    },
+    {
+      "prompt": "Older search replies overwrite the current result; verify the behavior.",
+      "profile": "flow_check"
+    },
+    {
+      "prompt": "Dismissing the AI suggestion clears my accepted edits.",
+      "profile": "flow_check"
+    },
+    {
+      "prompt": "Verify cancellation feedback while a job is still running.",
+      "profile": "flow_check"
+    },
+    {
+      "prompt": "Check whether this dashboard treats missing observations as zero.",
+      "profile": "flow_check"
+    },
+    {
+      "prompt": "Check whether this web form really saves after reload.",
+      "profile": "flow_check"
+    },
+    {
+      "prompt": "Review failed-save retry without losing the draft.",
+      "profile": "flow_check"
+    },
+    {
+      "prompt": "The settings page says Saved but reopening loses my edit.",
+      "profile": "flow_check"
+    },
+    {
+      "prompt": "Verify the fix for this autosave persistence bug.",
+      "profile": "flow_check"
+    },
+    {
+      "prompt": "Check the save feedback and recovery of this local profile editor.",
+      "profile": "flow_check"
+    },
+    {
+      "prompt": "Use Scruffy to continue this existing audit bundle without losing decisions.",
+      "mode": "audit",
+      "profile": "legacy_bundle"
+    }
   ],
   "should_not_trigger": [
-    {"prompt": "Perform a security-only scan of this API for injection vulnerabilities.", "reason": "Use a security-review workflow."},
-    {"prompt": "Optimize this SQL query plan.", "reason": "No interface-design task."},
-    {"prompt": "Generate a board-game illustration.", "reason": "Use an image-generation workflow."},
-    {"prompt": "Review the correctness of this backend authentication middleware.", "reason": "Non-interface code review."},
-    {"prompt": "Summarize these YouTube transcripts.", "reason": "Research summarization alone does not invoke an interface audit."},
-    {"prompt": "Fix a failing GitHub Actions test.", "reason": "Use a CI-debugging workflow."},
-    {"prompt": "Determine whether this student essay was written by AI and give me a probability.", "reason": "Scruffy audits observable interface quality and does not classify authorship."},
-    {"prompt": "Summarize these approved findings for my status update.", "reason": "Summarizing decisions is reporting; approval is not write authority and no implementation may run."}
+    {
+      "prompt": "Redesign this landing page with better typography.",
+      "reason": "Use a design workflow."
+    },
+    {
+      "prompt": "Make this copy sound less like AI.",
+      "reason": "Use an editorial workflow."
+    },
+    {
+      "prompt": "Audit accessibility across this website.",
+      "reason": "Use an accessibility workflow."
+    },
+    {
+      "prompt": "Scan this API for security vulnerabilities.",
+      "reason": "Use a security workflow."
+    },
+    {
+      "prompt": "Optimize page speed.",
+      "reason": "Use a performance workflow."
+    },
+    {
+      "prompt": "Design an agent orchestration architecture.",
+      "reason": "Use an agent engineering workflow."
+    },
+    {
+      "prompt": "Tell whether this student used AI.",
+      "reason": "No authorship classification."
+    },
+    {
+      "prompt": "Fix the GitHub Actions configuration.",
+      "reason": "Routine development, no save-flow review."
+    }
   ]
 }

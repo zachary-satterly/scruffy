@@ -10,6 +10,7 @@ import {fileURLToPath} from 'node:url';
 const hash = data => crypto.createHash('sha256').update(data).digest('hex');
 const bounded = (n,min,max) => Number.isInteger(n) && n>=min && n<=max;
 const string = x => typeof x==='string' && x.length>0 && x.length<=4000;
+const displayValue = value => typeof value==='string' && value.length>240 ? {value:value.slice(0,240),truncated:true} : {value,truncated:false};
 function keys(value,allowed) {
   if (!value || typeof value!=='object' || Array.isArray(value) || Object.keys(value).some(k=>!allowed.includes(k))) throw Error('Unsupported fields');
 }
@@ -20,23 +21,41 @@ export function validatePlan(p) {
   if(!bounded(p.viewport.width,240,2560)||!bounded(p.viewport.height,240,2560)||!['reduce','no-preference'].includes(p.reducedMotion)) throw Error('Invalid browser profile');
   if(p.fragment!==undefined && (!string(p.fragment)||!p.fragment.startsWith('#')))throw Error('Invalid fragment');
   if(p.preflight!==undefined && (!Array.isArray(p.preflight)||!bounded(p.preflight.length,1,30)||p.preflight.some(x=>!string(x))||new Set(p.preflight).size!==p.preflight.length))throw Error('Invalid initial control preflight');
-  let assertions=0;
+  let assertions=0;const gates=new Map();
   for(const s of p.steps) {
-    keys(s,['action','selector','value','check','attribute','ms','position']);
-    const fields={click:['selector','position'],fill:['selector','value'],press:['selector','value'],select:['selector','value'],reload:[],wait:['ms'],expect:['selector','check','value','attribute']};
+    keys(s,['action','selector','value','check','attribute','immediate','ms','position','id','path','method','count','request','status','body']);
+    const fields={click:['selector','position'],fill:['selector','value'],press:['selector','value'],select:['selector','value'],reload:[],wait:['ms'],expect:['selector','check','value','attribute','immediate'],hold_response:['id','path','method'],expect_held:['id','count'],fulfill_response:['id','request','status','body']};
     if(!Object.hasOwn(fields,s.action) || Object.keys(s).some(k=>k!=='action'&&!fields[s.action].includes(k))) throw Error('Invalid step');
-    if(!['reload','wait'].includes(s.action)&&!string(s.selector)) throw Error('Missing selector');
+    if(fields[s.action].includes('selector')&&!string(s.selector)) throw Error('Missing selector');
+    if(['hold_response','expect_held','fulfill_response'].includes(s.action)) {
+      if(typeof s.id!=='string'||! /^[a-z][a-z0-9_-]{0,39}$/.test(s.id))throw Error('Invalid response gate id');
+      if(s.action==='hold_response') {
+        if(gates.has(s.id)||gates.size>=8||!['GET','POST','PUT','PATCH','DELETE'].includes(s.method))throw Error('Invalid or duplicate response gate');
+        if(typeof s.path!=='string'||!/^\/(?!\/)[^?#*\[\]{}\\\s]*$/.test(s.path)||new URL(s.path,'http://fixture.invalid').pathname!==s.path)throw Error('Response gate needs an exact same-origin path');
+        if([...gates.values()].some(g=>g.path===s.path&&g.method===s.method))throw Error('Overlapping response gates');
+        gates.set(s.id,{path:s.path,method:s.method,fulfilled:new Set()});
+      }else {
+        if(!gates.has(s.id))throw Error('Response gate must be declared first');
+        if(s.action==='expect_held'&&!bounded(s.count,1,8))throw Error('Invalid held request count');
+        if(s.action==='fulfill_response') {
+          if(!bounded(s.request,0,7)||!bounded(s.status,200,599)||[204,205,304].includes(s.status)||typeof s.body!=='string'||s.body.length>16000)throw Error('Invalid fixture response');
+          try{JSON.parse(s.body);}catch{throw Error('Fixture response must be JSON');}
+          const fulfilled=gates.get(s.id).fulfilled;if(fulfilled.has(s.request))throw Error('Request already fulfilled');fulfilled.add(s.request);
+        }
+      }
+    }
     if(['fill','press','select'].includes(s.action)&&typeof s.value!=='string') throw Error('Missing action value');
     if(s.position!==undefined){keys(s.position,['x','y']);if(!bounded(s.position.x,0,99)||!bounded(s.position.y,0,99))throw Error('Invalid click point');}
     if(s.action==='wait'&&!bounded(s.ms,0,3000)) throw Error('Invalid wait');
     if(s.action==='expect') {
       assertions++;
-      if(!['visible','hidden','focused','text','value','attribute','count'].includes(s.check)) throw Error('Invalid assertion');
+      if(!['visible','hidden','focused','enabled','disabled','text','value','attribute','count'].includes(s.check)) throw Error('Invalid assertion');
       if(['text','value','attribute'].includes(s.check)&&typeof s.value!=='string') throw Error('Exact string required');
       if(s.check==='attribute'&&!string(s.attribute)) throw Error('Attribute required');
       if(s.check==='count'&&!bounded(s.value,0,10000)) throw Error('Invalid count');
       if(!['text','value','attribute','count'].includes(s.check)&&s.value!==undefined) throw Error('Unexpected expected value');
       if(s.check!=='attribute'&&s.attribute!==undefined) throw Error('Unexpected attribute');
+      if(s.immediate!==undefined&&s.immediate!==true) throw Error('immediate must be true when present');
     }
   }
   if(!assertions) throw Error('A plan needs an outcome assertion');
@@ -77,7 +96,7 @@ export async function run(argv) {
   fs.writeFileSync(path.join(output,'plan.json'),bytes);receipt.artifacts.push('plan.json');
   if(basisBytes){fs.writeFileSync(path.join(output,'basis.json'),basisBytes);receipt.artifacts.push('basis.json');receipt.basis_sha256=hash(basisBytes);}
   publish();
-  let browser,context,server,page,traceStarted=false;
+  let browser,context,server,page,traceStarted=false,stage='dependency';
   const timer=setTimeout(()=>{receipt.status='unknown';receipt.reason='Run deadline exceeded';publish();browser?.close().catch(()=>{});server?.close();setTimeout(()=>process.exit(2),1000).unref();},120000);
   try {
     const root=path.resolve(args['tool-root']);
@@ -90,12 +109,15 @@ export async function run(argv) {
     receipt.playwright=pkg.version;
     let url=args.url;
     if(targetBytes) {
+      stage='local_server';
       server=http.createServer((req,res)=>{if(req.url!=='/'||!['GET','HEAD'].includes(req.method)){res.writeHead(404);res.end();return;}res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'});res.end(req.method==='HEAD'?undefined:targetBytes);});
       await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
       url=`http://127.0.0.1:${server.address().port}/`;
     }
     const origin=new URL(url).origin;
+    stage='browser_launch';
     browser=await chromium.launch({headless:true,timeout:15000,...(args.channel?{channel:args.channel}:{})});receipt.browser=browser.version();
+    stage='context';
     context=await browser.newContext({viewport:plan.viewport,reducedMotion:plan.reducedMotion,locale:'en-US',timezoneId:'UTC',serviceWorkers:'block',acceptDownloads:false});
     await context.route('**/*',route=>{const u=new URL(route.request().url());if(u.origin===origin)return route.continue();receipt.blocked_requests++;return route.abort();});
     context.on('page',p=>{if(page && p!==page)p.close().catch(()=>{});});
@@ -105,8 +127,12 @@ export async function run(argv) {
     page.on('console',event=>{if(receipt.console.length<50)receipt.console.push({type:event.type()});else receipt.logs_truncated=true;});
     page.on('response',response=>{if(receipt.network.length>=100){receipt.logs_truncated=true;return;}const u=new URL(response.url());receipt.network.push({path:u.pathname,status:response.status(),resource_type:response.request().resourceType()});});
     const errors=[];page.on('pageerror',e=>{if(errors.length<20)errors.push({name:e.name});});
+    stage='navigation';
     await page.goto(url+(plan.fragment||''),{waitUntil:'load'});
+    stage='evidence_capture';
     await page.screenshot({path:path.join(output,'before.png')});receipt.artifacts.push('before.png');
+    receipt.response_gates=[];const gates=new Map();
+    const heldRequest=async(gate,index)=>{const deadline=Date.now()+5000;while(!gate.requests[index]&&Date.now()<deadline)await new Promise(r=>setTimeout(r,25));if(!gate.requests[index])throw Error('Expected fixture request not observed');return gate.requests[index];};
     receipt.preflight=[];
     for(const selector of plan.preflight||[]) {
       const count=await page.locator(selector).count();
@@ -123,19 +149,41 @@ export async function run(argv) {
         if(s.action==='select')await loc.selectOption(s.value);
         if(s.action==='reload')await page.reload({waitUntil:'load'});
         if(s.action==='wait')await new Promise(r=>setTimeout(r,s.ms));
+        if(s.action==='hold_response') {
+          const gate={requests:[],row:{id:s.id,path:s.path,method:s.method,received:0,fulfilled:[]}};gates.set(s.id,gate);receipt.response_gates.push(gate.row);
+          await page.route(u=>u.origin===new URL(url).origin&&u.pathname===s.path,async route=>{
+            if(route.request().method()!==s.method||!['fetch','xhr'].includes(route.request().resourceType()))return route.fallback();
+            if(gate.requests.length>=8){receipt.status='blocked';receipt.reason='Fixture response gate exceeded eight requests';publish();return route.abort();}
+            gate.requests.push({route,done:false});gate.row.received++;publish();
+          });
+        }
+        if(s.action==='expect_held') {
+          const gate=gates.get(s.id);await heldRequest(gate,s.count-1);
+          const observed=gate.requests.length;if(observed!==s.count){row.assertion={check:'held_requests',expected:displayValue(s.count),observed:displayValue(observed)};throw Error('Unexpected request count');}
+        }
+        if(s.action==='fulfill_response') {
+          const gate=gates.get(s.id),request=await heldRequest(gate,s.request);
+          if(request.done)throw Error('Fixture request already fulfilled');
+          await request.route.fulfill({status:s.status,contentType:'application/json',body:s.body});request.done=true;gate.row.fulfilled.push(s.request);
+        }
         if(s.action==='expect') {
-          let passed=false;const deadline=Date.now()+5000;
+          let passed=false,observed;const deadline=Date.now()+5000;
+          const expected=['visible','hidden','focused','enabled','disabled'].includes(s.check)?true:s.value;
           while(Date.now()<deadline) {
-            if(s.check==='visible')passed=await loc.isVisible();
-            if(s.check==='hidden')passed=await loc.isHidden();
-            if(s.check==='focused')passed=await loc.evaluate(el=>el===el.ownerDocument.activeElement);
-            if(s.check==='text')passed=(await loc.textContent())?.trim()===s.value;
-            if(s.check==='value')passed=await loc.inputValue()===s.value;
-            if(s.check==='attribute')passed=await loc.getAttribute(s.attribute)===s.value;
-            if(s.check==='count')passed=await loc.count()===s.value;
-            if(passed)break;
+            if(s.check==='visible')observed=await loc.isVisible();
+            if(s.check==='hidden')observed=await loc.isHidden();
+            if(s.check==='focused')observed=await loc.evaluate(el=>el===el.ownerDocument.activeElement);
+            if(s.check==='enabled')observed=await loc.isEnabled();
+            if(s.check==='disabled')observed=await loc.isDisabled();
+            if(s.check==='text')observed=(await loc.textContent())?.trim();
+            if(s.check==='value')observed=await loc.inputValue();
+            if(s.check==='attribute')observed=await loc.getAttribute(s.attribute);
+            if(s.check==='count')observed=await loc.count();
+            passed=observed===expected;
+            if(passed||s.immediate)break;
             await new Promise(r=>setTimeout(r,50));
           }
+          row.assertion={check:s.check,expected:displayValue(expected),observed:displayValue(observed),...(s.immediate?{immediate:true}:{})};
           if(!passed)throw Error('Expected outcome not observed');
         }
         row.result='passed';
@@ -145,7 +193,7 @@ export async function run(argv) {
     if(receipt.status==='started')receipt.status=receipt.blocked_requests?'blocked':'passed';
     receipt.page_errors=errors;
     await page.screenshot({path:path.join(output,'after.png')});receipt.artifacts.push('after.png');
-  }catch(e){if(!['failed','unknown'].includes(receipt.status))receipt.status='blocked';receipt.error_type=e.name;receipt.reason='Setup or evidence capture failed; inspect local environment';}
+  }catch(e){if(!['failed','unknown'].includes(receipt.status))receipt.status='blocked';receipt.error_type=e.name;receipt.blocked_stage=stage;receipt.reason=({dependency:'Cannot load Playwright from the supplied tool root; check package installation and the root path.',local_server:'Cannot start the fixture loopback server; check local sandbox permissions.',browser_launch:'Cannot launch the selected browser; check its installation and host sandbox permissions. No browser was installed.',context:'Cannot initialize an isolated browser context.',navigation:'Cannot load the target; check that the app is running and the supplied URL is reachable.',evidence_capture:'Cannot capture browser evidence; inspect the retained artifacts and output permissions.'})[stage];const detail=String(e.message||'').split('\n').find(l=>l.trim())||'';if(['dependency','browser_launch','navigation'].includes(stage)&&detail)receipt.detail=detail.replace(/\s+/g,' ').trim().slice(0,300);}
   finally {
     if(traceStarted)try{await context.tracing.stop({path:path.join(output,'trace.zip')});receipt.artifacts.push('trace.zip');}catch{if(receipt.status==='passed')receipt.status='unknown';}
     try{await browser?.close();}catch{receipt.status='unknown';}

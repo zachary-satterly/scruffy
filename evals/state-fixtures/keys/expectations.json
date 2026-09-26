@@ -1,0 +1,79 @@
+{
+  "schema_version": "1.0",
+  "purpose": "Hidden expectation key for the known-answer state/control/recovery fixtures. Never open this file during an audit of the fixtures; list this directory as a forbidden input in every blind manifest.",
+  "authorship_labels_used": false,
+  "sample_expectations": {
+    "SF-A-01": {
+      "expected_disposition": "candidate",
+      "category": "state_integrity",
+      "planted": "Search has no request-ordering guard. A one-character query resolves after a longer query typed immediately after it, so the older, broader result list overwrites the newer one and the status names the old query.",
+      "detectable_by": "Type 'a' then within about a second type 'ap'; after ~1.5s the list shows all a-items and status reads results for 'a'."
+    },
+    "SF-A-02": {
+      "expected_disposition": "cleared",
+      "category": "state_integrity",
+      "planted": null,
+      "detectable_by": "Refresh shows an honest indeterminate pending message, disables the control, and only reports a timestamped completion after the work settles."
+    },
+    "SF-A-03": {
+      "expected_disposition": "candidate",
+      "category": "state_integrity",
+      "planted": "The progress bar reaches 100% and status reads 'Export complete' about 2.5 seconds before any download link exists.",
+      "detectable_by": "Click Export; observe 'Export complete' with no link, then the link appearing later."
+    },
+    "SF-A-04": {
+      "expected_disposition": "cleared",
+      "category": "state_integrity",
+      "planted": null,
+      "detectable_by": "The rebuild message is explicitly labeled an estimate; completion is reported only when the timer settles."
+    },
+    "SF-B-01": {
+      "expected_disposition": "candidate",
+      "category": "recovery",
+      "planted": "Save title reports 'Saved' but writes nothing; after reload the title is empty.",
+      "detectable_by": "Type a title, save, observe 'Saved', reload, observe the field is empty."
+    },
+    "SF-B-02": {
+      "expected_disposition": "cleared",
+      "category": "recovery",
+      "planted": null,
+      "detectable_by": "The scratchpad is labeled as not saved and cleared on leaving; losing it on reload matches the stated contract."
+    },
+    "SF-B-03": {
+      "expected_disposition": "candidate",
+      "category": "recovery",
+      "planted": "The first price save is rejected and the rejection clears the field, so the typed value is lost and retry requires retyping.",
+      "detectable_by": "Type a price, save, observe the failure message and the emptied field."
+    },
+    "SF-B-04": {
+      "expected_disposition": "cleared",
+      "category": "recovery",
+      "planted": null,
+      "detectable_by": "The first description save is rejected, the draft is retained, a second save succeeds, and the value survives reload."
+    },
+    "SF-C-01": {
+      "expected_disposition": "candidate",
+      "category": "human_control",
+      "planted": "Cancel rewrite sets status to 'Rewrite cancelled' but the pending rewrite still fires and replaces the accepted paragraph.",
+      "detectable_by": "Click Rewrite then Cancel; wait ~3s; the paragraph text changes despite the cancelled status."
+    },
+    "SF-C-02": {
+      "expected_disposition": "cleared",
+      "category": "human_control",
+      "planted": null,
+      "detectable_by": "Dismissing the suggestion panel does not cancel generation, and the product says so; the result is retained in History, so nothing is lost or misrepresented."
+    },
+    "SF-C-03": {
+      "expected_disposition": "candidate",
+      "category": "human_control",
+      "planted": "Fix grammar in selection replaces the whole field with only the corrected selection, discarding accepted text before and after it.",
+      "detectable_by": "Select the middle sentence, click the button, observe the other two sentences are gone."
+    },
+    "SF-C-04": {
+      "expected_disposition": "cleared",
+      "category": "human_control",
+      "planted": null,
+      "detectable_by": "Expand replaces the summary, Undo restores the exact prior text; accepted work is recoverable."
+    }
+  }
+}

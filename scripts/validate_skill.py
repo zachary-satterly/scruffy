@@ -47,7 +47,7 @@ def validate_frontmatter(text: str) -> None:
     description = metadata["description"]
     if not description or len(description) > 1024:
         fail(f"description length must be 1-1024 characters; got {len(description)}")
-    required_trigger_terms = ("audit", "redesign", "web", "URL", "screenshot", "generic")
+    required_trigger_terms = ("web", "state", "control", "save", "retry", "correction")
     missing = [term for term in required_trigger_terms if term.lower() not in description.lower()]
     if missing:
         fail(f"description is missing trigger coverage: {missing}")
@@ -58,9 +58,9 @@ def validate_budget(text: str) -> None:
     words = re.findall(r"\b\w+[\w’-]*\b", text)
     if len(lines) >= 500:
         fail(f"SKILL.md has {len(lines)} lines; keep it below 500")
-    # A conservative proxy for the Agent Skills recommendation of <5,000 tokens.
-    if len(words) >= 4000:
-        fail(f"SKILL.md has {len(words)} words; keep it below the 4,000-word proxy")
+    # Keep the default workflow small; detailed compatibility instructions stay opt-in.
+    if len(words) >= 1200:
+        fail(f"SKILL.md has {len(words)} words; keep it below the 1,200-word budget")
 
 
 def validate_links(text: str) -> None:
@@ -79,6 +79,10 @@ def validate_links(text: str) -> None:
 def validate_required_files() -> None:
     required = (
         "AGENTS.md",
+        "LEGACY_AUDIT.md",
+        "scripts/check_flow.py",
+        "scripts/demo_flow.py",
+        "examples/save-recovery.html",
         "CLAUDE.md",
         ".claude-plugin/plugin.json",
         ".claude-plugin/marketplace.json",
@@ -389,9 +393,9 @@ def validate_public_brand() -> None:
         '<h1 align="center">Scruffy</h1>',
         "assets/scruffy-hero.png",
         "https://github.com/zachary-satterly/scruffy",
-        "Scruffy finds AI slop in web apps",
-        "What “AI slop” means here",
-        "does not guess whether AI wrote the app",
+        "Scruffy checks whether interface promises hold up",
+        "save",
+        "does not infer AI authorship",
         "$scruffy",
         "/scruffy",
         "~/.agents/skills/scruffy",
@@ -537,9 +541,11 @@ def main() -> int:
     validate_required_files()
     validate_maintainer_project_contract()
     validate_generated_contracts()
-    validate_durability_contract(text)
-    validate_sentence_contract(text)
-    validate_blind_contract(text)
+    legacy = (ROOT / "LEGACY_AUDIT.md").read_text(encoding="utf-8")
+    validate_links(legacy)
+    validate_durability_contract(legacy)
+    validate_sentence_contract(legacy)
+    validate_blind_contract(legacy)
     validate_openai_metadata()
     validate_claude_metadata()
     validate_public_brand()

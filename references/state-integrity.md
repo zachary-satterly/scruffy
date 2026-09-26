@@ -2,7 +2,7 @@
 
 This module turns the feedback and provenance principles into operated checks.
 Use it for fact review, generation, submitted jobs and dashboards that summarize
-work. It consumes existing task/evidence fields; it is not another finding taxonomy.
+work. It supports the short flow report; it is not another finding taxonomy.
 Record each applicable probe as performed, not run or not applicable, with a reason.
 
 ## Trace the state before judging it
@@ -54,4 +54,4 @@ component evaluations, not a controlled usability result. Principles §35 record
 its provenance and guards. Use synthetic public regression cases to check that both
 harmful and legitimate states remain expressible; finding accuracy still requires
 an operated target and independent review. Record the resulting evidence in the
-ordinary context, and validate/render through the existing audit contract.
+short flow report. Only an explicitly requested legacy bundle uses its full audit contract.
