@@ -2,16 +2,17 @@
 
 All notable changes to the public Scruffy skill, formerly Anti-Slop, are documented here.
 
-## Unreleased
+## 4.1.0 — 2026-12-12
 
-- Added the front door, `scripts/probe.py`: point it at one page and it enumerates
-  the controls, runs the generic adverse transitions (edit/reload, save claim/reload,
-  rejected save/retry, cancel/wait, completion claim/wait, fast query behind a slow
-  one), and reports what the page said against what was observed. Dispositions come
-  only from the page's own claims; every candidate gets a runner plan that fails on
-  the defect and passes after a fix. On the state fixtures it raises 5 of the 6
-  planted defects with no candidate on a healthy sample; the sixth (partial
-  correction of a selection) needs a product-specific expectation by design.
+- Added a [maintenance review](REVIEW.md) with three reproduced probe limitations,
+  token measurements and proposed regression tests. The README now explains how
+  to interpret leads, use compact output and verify generated plans.
+- Added `scripts/probe.py` to exercise edits, saves, retries, cancellation,
+  completion and search on a single page. It records observations and generates
+  replay plans for supported cases. A failed replay can have several causes.
+  On the state fixtures, the probe flagged five of six planted defects and
+  left all healthy samples clear. The sixth case requires a product-specific
+  expectation for correcting only the selected text.
 - Added known-answer fixtures for the current niche (`evals/state-fixtures/`): twelve
   samples across stale results, premature completion, unsaved acknowledgments,
   rejection handling, cancellation and partial correction, with six healthy

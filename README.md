@@ -6,32 +6,53 @@
 
 **Scruffy checks whether interface promises hold up when work is delayed, interrupted or fails.**
 
-An [Agent Skill](https://agentskills.io/specification) for state, control and recovery:
-challenge what a web app says happened, operate the adverse transition, and leave
-a check that can verify a fix. Useful for asynchronous and AI-assisted interfaces.
-It does not infer AI authorship. It does not need a separate model API key or service.
-Source: [zachary-satterly/scruffy](https://github.com/zachary-satterly/scruffy).
+Use this [Agent Skill](https://agentskills.io/specification) to check one flow.
+Does a saved draft survive reload? Can a late reply overwrite a newer result?
+Does Cancel protect the work you accepted? Scruffy helps you reproduce the
+problem and leave a check you can run again after a fix. Scruffy checks
+interface behavior and does not infer AI authorship. It needs no separate model API key.
+
+**[Version 4.1.0](CHANGELOG.md#410--2026-12-12)** adds a single-page probe,
+controlled response timing in replay plans and immediate assertions for claims
+like “Complete”. See the [maintenance review](REVIEW.md) for known limitations,
+token measurements and proposed improvements.
 
 ## Try it
 
-Point it at one page. Nothing is installed; reuse an existing Playwright package:
-
-```sh
-python3 scripts/probe.py --url http://localhost:3000/settings --revision "$(git rev-parse --short HEAD)" \
-  --tool-root /path/to/node_modules --output /tmp/scruffy-probe --execute
-```
-
-The probe enumerates the page's controls and runs the generic adverse transitions
-(edit → reload, save claim → reload, rejected save → retry, cancel → wait,
-completion claim → wait, fast query behind a slow one). It prints what the page
-*said* against what was *observed*, marks each as candidate, consistent or
-observed, and writes a runner plan for every candidate that fails now and passes
-after a fix. Try it on a bundled page first:
+From the [checkout](#install-once), start with a disposable example. You need
+Python 3, Node, an existing Playwright package and an installed Chromium browser.
+Replace `/path/to/node_modules` with the directory containing Playwright.
 
 ```sh
 python3 scripts/probe.py --target-file evals/state-fixtures/draft-editor.html \
-  --tool-root /path/to/node_modules --output /tmp/scruffy-probe --execute
+  --tool-root /path/to/node_modules --output /tmp/scruffy-draft --execute
 ```
+
+The probe edits fields and clicks buttons across the page. It can submit forms.
+Use an isolated test app with synthetic data. For a running app, supply the
+revision of the **app under test** and a fresh output directory for each run.
+
+```sh
+python3 scripts/probe.py --url http://localhost:3000/settings \
+  --revision "$(git -C /path/to/app rev-parse HEAD)" \
+  --tool-root /path/to/node_modules --output /tmp/scruffy-settings --execute --json
+```
+
+Use `--json` for counts and the path to `probe.json`. Omit it for a readable
+table. Without `--execute`, the probe only validates arguments.
+
+### Read the evidence
+
+- **Candidate** means a possible issue. Check which action produced the status.
+  A “Saved” message can belong to another form.
+- **Consistent** covers only the observation window. A late reply can still
+  overwrite work after the probe stops watching.
+- **Observed** records behavior without a verdict. **Not run** identifies a
+  skipped check and its reason.
+
+Open `probe.json` for details. When a candidate has a plan in `plans/`, check
+its assumptions before [replaying it](#repeatable-checks). A failed text
+comparison alone cannot tell you which search response arrived first.
 
 For a flow the probe cannot reach (a selection, a login, a product-specific
 promise), ask the agent:
@@ -50,10 +71,10 @@ For repairs, add “Fix verified problems and rerun the same checks.”
 
 ## Install once
 
-Clone the complete package into a stable location:
+To try 4.1.0 from the review branch, clone the complete package into a stable location:
 
 ```sh
-git clone https://github.com/zachary-satterly/scruffy.git
+git clone --branch codex/dashboard-review-flow https://github.com/zachary-satterly/scruffy.git
 cd scruffy
 python3 scripts/doctor.py
 ```
@@ -84,8 +105,8 @@ Alternatively, install the Claude plugin (choose this or the personal skill):
 /scruffy:scruffy check this interface’s state, control and recovery
 ```
 
-Local development uses `claude --plugin-dir .`. Marketplace installs use the
-published Git revision; uncommitted checkout changes are not distributed.
+Use `claude --plugin-dir .` to run the local checkout. The marketplace may
+serve a different revision until the review branch reaches the default branch.
 
 ## Repeatable checks
 

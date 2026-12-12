@@ -10,7 +10,7 @@
       "name": "scruffy",
       "source": "./",
       "description": "Verify truthful interface state, user control, and recovery through operated evidence and repeatable checks.",
-      "version": "4.0.0"
+      "version": "4.1.0"
     }
   ]
 }
